@@ -25,7 +25,7 @@ export function ScreenshotFrame({
           "relative overflow-hidden rounded-xl",
           "border border-border bg-card",
           "shadow-lg shadow-black/5",
-          "ring-1 ring-black/5"
+          "ring-1 ring-black/5",
         )}
       >
         <Image

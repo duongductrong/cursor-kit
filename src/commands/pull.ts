@@ -1,69 +1,36 @@
-import { defineCommand } from "citty";
-import * as p from "@clack/prompts";
-import pc from "picocolors";
-import { downloadTemplate } from "giget";
 import { join } from "node:path";
+import * as p from "@clack/prompts";
+import { defineCommand } from "citty";
+import { downloadTemplate } from "giget";
+import pc from "picocolors";
 import type { InstructionTarget } from "../types/init";
+import { highlight, printDivider, printInfo, printSuccess } from "../utils/branding";
+import { REPO_REF, REPO_URL } from "../utils/constants";
+import { ensureDir, listDirs, listFiles, readFile, writeFile } from "../utils/fs";
 import {
-  ensureDir,
-  listFiles,
-  listDirs,
-  writeFile,
-  readFile,
-} from "../utils/fs";
-import { REPO_URL, REPO_REF } from "../utils/constants";
-import { highlight, printDivider, printSuccess, printInfo } from "../utils/branding";
-import {
-  promptTargetSelection,
-  isValidTarget,
-  getTargetDirectories,
   getTargetConfig,
+  getTargetDirectories,
+  isValidTarget,
+  promptTargetSelection,
+  resolveTargetAlias,
 } from "../utils/target";
 import {
-  convertMdToMdc,
-  transformTocContentForCursor,
-  transformRuleForAntiGravity,
   transformCommandToWorkflow,
+  transformRuleForAntiGravity,
+  transformRuleForGrok,
 } from "../utils/templates";
 
 async function convertPulledFilesForTarget(
   target: InstructionTarget,
-  directories: ReturnType<typeof getTargetDirectories>
+  directories: ReturnType<typeof getTargetDirectories>,
 ): Promise<void> {
-  const { commandsDir, rulesDir, skillsDir } = directories;
+  const { commandsDir, rulesDir } = directories;
 
-  if (target === "cursor") {
+  if (target === "grok-build") {
     const ruleFiles = listFiles(rulesDir, ".md");
     for (const file of ruleFiles) {
       const sourcePath = join(rulesDir, file);
-      const content = readFile(sourcePath);
-      const mdcFilename = convertMdToMdc(file);
-      const destPath = join(rulesDir, mdcFilename);
-
-      let transformedContent = content;
-      if (file === "toc.md") {
-        transformedContent = transformTocContentForCursor(content);
-      }
-
-      writeFile(destPath, transformedContent);
-
-      const { rmSync } = await import("node:fs");
-      rmSync(sourcePath);
-    }
-
-    const skillDirs = listDirs(skillsDir);
-    for (const skillDir of skillDirs) {
-      const skillPath = join(skillsDir, skillDir);
-      const skillMdPath = join(skillPath, "SKILL.md");
-      const skillMdcPath = join(skillPath, "SKILL.mdc");
-
-      const { existsSync } = await import("node:fs");
-      if (existsSync(skillMdPath)) {
-        const content = readFile(skillMdPath);
-        writeFile(skillMdcPath, content);
-        const { rmSync } = await import("node:fs");
-        rmSync(skillMdPath);
-      }
+      writeFile(sourcePath, transformRuleForGrok(readFile(sourcePath)));
     }
   } else if (target === "google-antigravity") {
     const ruleFiles = listFiles(rulesDir, ".md");
@@ -87,7 +54,7 @@ async function convertPulledFilesForTarget(
 export const pullCommand = defineCommand({
   meta: {
     name: "pull",
-    description: "Pull latest updates from cursor-kit repository",
+    description: "Pull latest updates from grok-build-kit repository",
   },
   args: {
     commands: {
@@ -117,7 +84,7 @@ export const pullCommand = defineCommand({
     target: {
       type: "string",
       alias: "t",
-      description: "Target IDE: 'cursor', 'github-copilot', or 'google-antigravity'",
+      description: "Target IDE: 'grok-build', 'github-copilot', or 'google-antigravity'",
     },
   },
   async run({ args }) {
@@ -126,11 +93,12 @@ export const pullCommand = defineCommand({
     const shouldPullRules = pullAll || args.rules;
     const shouldPullSkills = pullAll || args.skills;
 
-    p.intro(pc.bgCyan(pc.black(" cursor-kit pull ")));
+    p.intro(pc.bgCyan(pc.black(" grok-build-kit pull ")));
 
     let target: InstructionTarget;
-    if (isValidTarget(args.target)) {
-      target = args.target;
+    const requestedTarget = resolveTargetAlias(args.target);
+    if (isValidTarget(requestedTarget)) {
+      target = requestedTarget;
     } else {
       const selection = await promptTargetSelection();
       if (p.isCancel(selection)) {
@@ -144,11 +112,11 @@ export const pullCommand = defineCommand({
     const directories = getTargetDirectories(target);
     const { rootDir, commandsDir, rulesDir, skillsDir } = directories;
 
-    const rulesExtension = target === "cursor" ? ".mdc" : ".md";
     const existingCommands = listFiles(commandsDir, ".md");
-    const existingRules = listFiles(rulesDir, rulesExtension);
+    const existingRules = listFiles(rulesDir, ".md");
     const existingSkills = listDirs(skillsDir);
-    const hasExisting = existingCommands.length > 0 || existingRules.length > 0 || existingSkills.length > 0;
+    const hasExisting =
+      existingCommands.length > 0 || existingRules.length > 0 || existingSkills.length > 0;
 
     console.log(pc.dim(`  Target: ${highlight(targetConfig.label)}`));
     console.log();
@@ -188,7 +156,9 @@ export const pullCommand = defineCommand({
           dir: commandsDir,
           force: true,
         });
-        s.stop(`${targetConfig.commandsLabel.charAt(0).toUpperCase() + targetConfig.commandsLabel.slice(1)} updated`);
+        s.stop(
+          `${targetConfig.commandsLabel.charAt(0).toUpperCase() + targetConfig.commandsLabel.slice(1)} updated`,
+        );
       }
 
       if (shouldPullRules) {
@@ -197,7 +167,9 @@ export const pullCommand = defineCommand({
           dir: rulesDir,
           force: true,
         });
-        s.stop(`${targetConfig.rulesLabel.charAt(0).toUpperCase() + targetConfig.rulesLabel.slice(1)} updated`);
+        s.stop(
+          `${targetConfig.rulesLabel.charAt(0).toUpperCase() + targetConfig.rulesLabel.slice(1)} updated`,
+        );
       }
 
       if (shouldPullSkills) {
@@ -218,32 +190,28 @@ export const pullCommand = defineCommand({
       printDivider();
       console.log();
 
-      const newRulesExtension = target === "cursor" ? ".mdc" : ".md";
       const newCommands = listFiles(commandsDir, ".md");
-      const newRules = listFiles(rulesDir, newRulesExtension);
+      const newRules = listFiles(rulesDir, ".md");
       const newSkills = listDirs(skillsDir);
 
       if (shouldPullCommands) {
         const added = newCommands.length - existingCommands.length;
         printSuccess(
-          `${targetConfig.commandsLabel.charAt(0).toUpperCase() + targetConfig.commandsLabel.slice(1)}: ${highlight(newCommands.length.toString())} total` +
-            (added > 0 ? pc.green(` (+${added} new)`) : "")
+          `${targetConfig.commandsLabel.charAt(0).toUpperCase() + targetConfig.commandsLabel.slice(1)}: ${highlight(newCommands.length.toString())} total${added > 0 ? pc.green(` (+${added} new)`) : ""}`,
         );
       }
 
       if (shouldPullRules) {
         const added = newRules.length - existingRules.length;
         printSuccess(
-          `${targetConfig.rulesLabel.charAt(0).toUpperCase() + targetConfig.rulesLabel.slice(1)}: ${highlight(newRules.length.toString())} total` +
-            (added > 0 ? pc.green(` (+${added} new)`) : "")
+          `${targetConfig.rulesLabel.charAt(0).toUpperCase() + targetConfig.rulesLabel.slice(1)}: ${highlight(newRules.length.toString())} total${added > 0 ? pc.green(` (+${added} new)`) : ""}`,
         );
       }
 
       if (shouldPullSkills) {
         const added = newSkills.length - existingSkills.length;
         printSuccess(
-          `Skills: ${highlight(newSkills.length.toString())} total` +
-            (added > 0 ? pc.green(` (+${added} new)`) : "")
+          `Skills: ${highlight(newSkills.length.toString())} total${added > 0 ? pc.green(` (+${added} new)`) : ""}`,
         );
       }
 

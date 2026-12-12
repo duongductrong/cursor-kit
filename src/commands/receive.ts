@@ -1,38 +1,42 @@
-import { defineCommand } from "citty";
-import * as p from "@clack/prompts";
-import pc from "picocolors";
+import { randomUUID } from "node:crypto";
+import { createReadStream, createWriteStream } from "node:fs";
 import { get as httpGet } from "node:http";
 import { get as httpsGet } from "node:https";
-import { createWriteStream, createReadStream } from "node:fs";
-import { pipeline } from "node:stream/promises";
-import { PassThrough } from "node:stream";
-import unzipper from "unzipper";
-import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { randomUUID } from "node:crypto";
-import { printDivider, printSuccess, printInfo, printError, highlight } from "../utils/branding";
+import { join } from "node:path";
+import { PassThrough } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import * as p from "@clack/prompts";
+import { defineCommand } from "citty";
+import pc from "picocolors";
+import unzipper from "unzipper";
+import type { InstructionTarget } from "../types/init";
+import { highlight, printDivider, printError, printInfo, printSuccess } from "../utils/branding";
 import {
   dirExists,
-  fileExists,
-  removeFile,
   ensureDir,
-  getCursorDir,
+  fileExists,
   getAgentDir,
   getGitHubDir,
+  getGrokDir,
+  removeFile,
 } from "../utils/fs";
-import type { InstructionTarget } from "../types/init";
 
-const METADATA_FILENAME = ".cursor-kit-share.json";
+const METADATA_FILENAME = ".grok-build-kit-share.json";
+const LEGACY_METADATA_FILENAME = ".cursor-kit-share.json";
+const METADATA_FILENAMES = [METADATA_FILENAME, LEGACY_METADATA_FILENAME];
+
+type ReceivedConfigType = InstructionTarget | "cursor";
 
 interface ShareMetadata {
   version: number;
-  configs: InstructionTarget[];
+  configs: ReceivedConfigType[];
 }
 
 type ConflictStrategy = "overwrite" | "merge" | "cancel";
 
 interface ConfigInfo {
-  type: InstructionTarget;
+  type: ReceivedConfigType;
   label: string;
   directory: string;
   targetPath: string;
@@ -94,15 +98,23 @@ function formatBytes(bytes: number): string {
   return `${Number.parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`;
 }
 
-function getConfigInfo(type: InstructionTarget, cwd: string): ConfigInfo {
+function getConfigInfo(type: ReceivedConfigType, cwd: string): ConfigInfo {
   switch (type) {
     case "cursor":
       return {
         type,
-        label: "Cursor",
+        label: "Cursor (legacy)",
         directory: ".cursor",
-        targetPath: getCursorDir(cwd),
-        hasConflict: dirExists(getCursorDir(cwd)),
+        targetPath: join(cwd, ".cursor"),
+        hasConflict: dirExists(join(cwd, ".cursor")),
+      };
+    case "grok-build":
+      return {
+        type,
+        label: "Grok Build",
+        directory: ".grok",
+        targetPath: getGrokDir(cwd),
+        hasConflict: dirExists(getGrokDir(cwd)),
       };
     case "google-antigravity":
       return {
@@ -124,7 +136,7 @@ function getConfigInfo(type: InstructionTarget, cwd: string): ConfigInfo {
 }
 
 async function downloadToTemp(url: string): Promise<{ tempPath: string; size: number }> {
-  const tempPath = join(tmpdir(), `cursor-kit-receive-${randomUUID()}.zip`);
+  const tempPath = join(tmpdir(), `grok-build-kit-receive-${randomUUID()}.zip`);
   const httpClient = isHttps(url) ? httpsGet : httpGet;
 
   const options = {
@@ -188,7 +200,7 @@ async function readMetadataFromZip(zipPath: string): Promise<ShareMetadata | nul
     let found = false;
 
     unzipStream.on("entry", async (entry) => {
-      if (entry.path === METADATA_FILENAME && !found) {
+      if (METADATA_FILENAMES.includes(entry.path) && !found) {
         found = true;
         const chunks: Buffer[] = [];
         entry.on("data", (chunk: Buffer) => chunks.push(chunk));
@@ -222,7 +234,7 @@ async function extractWithStrategy(
   zipPath: string,
   cwd: string,
   configs: ConfigInfo[],
-  strategy: ConflictStrategy
+  strategy: ConflictStrategy,
 ): Promise<void> {
   if (strategy === "overwrite") {
     for (const config of configs) {
@@ -243,7 +255,7 @@ async function extractWithStrategy(
     unzipStream.on("entry", (entry) => {
       const entryPath = entry.path as string;
 
-      if (entryPath === METADATA_FILENAME) {
+      if (METADATA_FILENAMES.includes(entryPath)) {
         entry.autodrain();
         return;
       }
@@ -289,7 +301,7 @@ async function extractWithStrategy(
 export const receiveCommand = defineCommand({
   meta: {
     name: "receive",
-    description: "Receive and extract shared AI IDE configs from a cursor-kit share URL",
+    description: "Receive and extract shared AI IDE configs from a grok-build-kit share URL",
   },
   args: {
     url: {
@@ -309,11 +321,13 @@ export const receiveCommand = defineCommand({
     const cwd = process.cwd();
 
     if (!isValidUrl(url)) {
-      p.cancel("Invalid URL. Please provide a valid HTTP or HTTPS URL (e.g., http://192.168.1.15:8080 or https://abc123.loca.lt)");
+      p.cancel(
+        "Invalid URL. Please provide a valid HTTP or HTTPS URL (e.g., http://192.168.1.15:8080 or https://abc123.loca.lt)",
+      );
       process.exit(1);
     }
 
-    p.intro(pc.bgCyan(pc.black(" cursor-kit receive ")));
+    p.intro(pc.bgCyan(pc.black(" grok-build-kit receive ")));
 
     console.log();
     printInfo(`Source: ${highlight(url)}`);
@@ -342,7 +356,7 @@ export const receiveCommand = defineCommand({
 
       if (!metadata || !metadata.configs || metadata.configs.length === 0) {
         s.stop("Invalid share file");
-        printError("This doesn't appear to be a valid cursor-kit share.");
+        printError("This doesn't appear to be a valid grok-build-kit share.");
         printInfo("The share file is missing required metadata.");
         p.cancel("Invalid share format");
         removeFile(tempPath);
@@ -358,7 +372,9 @@ export const receiveCommand = defineCommand({
       for (const config of configs) {
         const conflictIcon = config.hasConflict ? pc.yellow("⚠") : pc.green("●");
         const conflictHint = config.hasConflict ? pc.yellow(" (exists)") : "";
-        console.log(pc.dim(`   └─ ${conflictIcon} ${config.label} (${config.directory})${conflictHint}`));
+        console.log(
+          pc.dim(`   └─ ${conflictIcon} ${config.label} (${config.directory})${conflictHint}`),
+        );
       }
       console.log();
 

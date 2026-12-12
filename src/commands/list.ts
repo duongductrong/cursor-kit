@@ -1,6 +1,6 @@
+import { join } from "node:path";
 import * as p from "@clack/prompts";
 import { defineCommand } from "citty";
-import { join } from "node:path";
 import pc from "picocolors";
 import { highlight, printDivider } from "../utils/branding";
 import {
@@ -19,17 +19,10 @@ interface ItemInfo {
   description?: string;
 }
 
-function extractDescription(
-  content: string,
-  isCommand: boolean
-): string | undefined {
+function extractDescription(content: string, isCommand: boolean): string | undefined {
   if (isCommand) {
     const firstLine = content.trim().split("\n")[0];
-    if (
-      firstLine &&
-      !firstLine.startsWith("#") &&
-      !firstLine.startsWith("---")
-    ) {
+    if (firstLine && !firstLine.startsWith("#") && !firstLine.startsWith("---")) {
       return firstLine.slice(0, 60) + (firstLine.length > 60 ? "..." : "");
     }
   } else {
@@ -41,11 +34,7 @@ function extractDescription(
   return undefined;
 }
 
-function getItems(
-  dir: string,
-  extension: string,
-  isCommand: boolean
-): ItemInfo[] {
+function getItems(dir: string, extension: string, isCommand: boolean): ItemInfo[] {
   const files = listFiles(dir, extension);
   return files.map((file) => {
     const filePath = join(dir, file);
@@ -62,18 +51,11 @@ function getSkills(dir: string): ItemInfo[] {
   const skillDirs = listDirs(dir);
   return skillDirs.map((skillName) => {
     const skillPath = join(dir, skillName);
-    const skillFile = join(skillPath, "SKILL.mdc");
-    const altSkillFile = join(skillPath, "SKILL.md");
+    const skillFile = join(skillPath, "SKILL.md");
 
-    let description: string | undefined;
-
-    if (fileExists(skillFile)) {
-      const content = readFile(skillFile);
-      description = extractDescription(content, false);
-    } else if (fileExists(altSkillFile)) {
-      const content = readFile(altSkillFile);
-      description = extractDescription(content, false);
-    }
+    const description = fileExists(skillFile)
+      ? extractDescription(readFile(skillFile), false)
+      : undefined;
 
     return {
       name: skillName,
@@ -81,6 +63,18 @@ function getSkills(dir: string): ItemInfo[] {
       description,
     };
   });
+}
+
+function printItems(items: ItemInfo[], verbose: boolean): void {
+  for (const item of items) {
+    console.log(`  ${pc.green("●")} ${highlight(item.name)}`);
+    if (item.description) {
+      console.log(pc.dim(`    ${item.description}`));
+    }
+    if (verbose) {
+      console.log(pc.dim(`    ${item.path}`));
+    }
+  }
 }
 
 export const listCommand = defineCommand({
@@ -120,26 +114,20 @@ export const listCommand = defineCommand({
     const shouldListRules = listAll || args.rules;
     const shouldListSkills = listAll || args.skills;
 
-    p.intro(pc.bgCyan(pc.black(" cursor-kit list ")));
+    p.intro(pc.bgCyan(pc.black(" grok-build-kit list ")));
 
     const commandsDir = getCommandsDir();
     const rulesDir = getRulesDir();
     const skillsDir = getSkillsDir();
 
-    const commands = shouldListCommands
-      ? getItems(commandsDir, ".md", true)
-      : [];
-    const rules = shouldListRules ? getItems(rulesDir, ".mdc", false) : [];
+    const commands = shouldListCommands ? getItems(commandsDir, ".md", true) : [];
+    const rules = shouldListRules ? getItems(rulesDir, ".md", false) : [];
     const skills = shouldListSkills ? getSkills(skillsDir) : [];
 
     if (commands.length === 0 && rules.length === 0 && skills.length === 0) {
       console.log();
       console.log(pc.yellow("  No commands, rules, or skills found."));
-      console.log(
-        pc.dim("  Run ") +
-          highlight("cursor-kit init") +
-          pc.dim(" to get started.")
-      );
+      console.log(pc.dim("  Run ") + highlight("grok-build-kit init") + pc.dim(" to get started."));
       console.log();
       p.outro(pc.dim("Nothing to show"));
       return;
@@ -149,56 +137,26 @@ export const listCommand = defineCommand({
 
     if (shouldListCommands && commands.length > 0) {
       console.log();
-      console.log(
-        pc.bold(pc.cyan("  📜 Commands")) + pc.dim(` (${commands.length})`)
-      );
+      console.log(pc.bold(pc.cyan("  📜 Commands")) + pc.dim(` (${commands.length})`));
       console.log();
 
-      commands.forEach((cmd) => {
-        console.log(`  ${pc.green("●")} ${highlight(cmd.name)}`);
-        if (cmd.description) {
-          console.log(pc.dim(`    ${cmd.description}`));
-        }
-        if (args.verbose) {
-          console.log(pc.dim(`    ${cmd.path}`));
-        }
-      });
+      printItems(commands, args.verbose);
     }
 
     if (shouldListRules && rules.length > 0) {
       console.log();
-      console.log(
-        pc.bold(pc.cyan("  📋 Rules")) + pc.dim(` (${rules.length})`)
-      );
+      console.log(pc.bold(pc.cyan("  📋 Rules")) + pc.dim(` (${rules.length})`));
       console.log();
 
-      rules.forEach((rule) => {
-        console.log(`  ${pc.green("●")} ${highlight(rule.name)}`);
-        if (rule.description) {
-          console.log(pc.dim(`    ${rule.description}`));
-        }
-        if (args.verbose) {
-          console.log(pc.dim(`    ${rule.path}`));
-        }
-      });
+      printItems(rules, args.verbose);
     }
 
     if (shouldListSkills && skills.length > 0) {
       console.log();
-      console.log(
-        pc.bold(pc.cyan("  🎯 Skills")) + pc.dim(` (${skills.length})`)
-      );
+      console.log(pc.bold(pc.cyan("  🎯 Skills")) + pc.dim(` (${skills.length})`));
       console.log();
 
-      skills.forEach((skill) => {
-        console.log(`  ${pc.green("●")} ${highlight(skill.name)}`);
-        if (skill.description) {
-          console.log(pc.dim(`    ${skill.description}`));
-        }
-        if (args.verbose) {
-          console.log(pc.dim(`    ${skill.path}`));
-        }
-      });
+      printItems(skills, args.verbose);
     }
 
     console.log();

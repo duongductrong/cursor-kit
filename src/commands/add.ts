@@ -1,24 +1,17 @@
+import { join } from "node:path";
 import * as p from "@clack/prompts";
 import { defineCommand } from "citty";
-import { join } from "node:path";
 import pc from "picocolors";
 import type { InstructionTarget } from "../types/init";
 import { highlight } from "../utils/branding";
+import { dirExists, ensureDir, fileExists, writeFile } from "../utils/fs";
 import {
-  dirExists,
-  ensureDir,
-  fileExists,
-  writeFile,
-  readFile,
-  deleteFile,
-} from "../utils/fs";
-import {
-  promptTargetSelection,
-  isValidTarget,
-  getTargetDirectories,
   getTargetConfig,
+  getTargetDirectories,
+  isValidTarget,
+  promptTargetSelection,
+  resolveTargetAlias,
 } from "../utils/target";
-import { convertMdToMdc } from "../utils/templates";
 
 type ItemType = "command" | "rule" | "skill";
 
@@ -35,13 +28,7 @@ const COMMAND_TEMPLATE = `You are a helpful assistant. Describe what this comman
 START: Wait for user input.
 `;
 
-const RULE_TEMPLATE = `---
-description: Describe when this rule should apply
-globs: 
-alwaysApply: false
----
-
-# Rule Title
+const RULE_BODY_TEMPLATE = `# Rule Title
 
 Describe the rule behavior here.
 
@@ -50,10 +37,18 @@ Describe the rule behavior here.
 - Guideline 2
 `;
 
-const SKILL_TEMPLATE = `---
-description: Describe when this skill should be activated
-globs:
+const RULE_TEMPLATE = `---
+description: Describe when this rule should apply
+globs: 
 alwaysApply: false
+---
+
+${RULE_BODY_TEMPLATE}`;
+
+function buildSkillTemplate(name: string): string {
+  return `---
+name: ${name}
+description: Describe when this skill should be activated
 ---
 
 # Skill Name
@@ -76,6 +71,7 @@ Use this skill when:
 For detailed guidance, see the references folder:
 - [Reference 1](./references/example.md) - Description
 `;
+}
 
 const SKILL_REFERENCE_TEMPLATE = `# Reference Title
 
@@ -117,15 +113,16 @@ export const addCommand = defineCommand({
     },
     target: {
       type: "string",
-      description: "Target IDE: 'cursor', 'github-copilot', or 'google-antigravity'",
+      description: "Target IDE: 'grok-build', 'github-copilot', or 'google-antigravity'",
     },
   },
   async run({ args }) {
-    p.intro(pc.bgCyan(pc.black(" cursor-kit add ")));
+    p.intro(pc.bgCyan(pc.black(" grok-build-kit add ")));
 
     let target: InstructionTarget;
-    if (isValidTarget(args.target)) {
-      target = args.target;
+    const requestedTarget = resolveTargetAlias(args.target);
+    if (isValidTarget(requestedTarget)) {
+      target = requestedTarget;
     } else {
       const selection = await promptTargetSelection();
       if (p.isCancel(selection)) {
@@ -150,7 +147,10 @@ export const addCommand = defineCommand({
           {
             value: "command",
             label: target === "google-antigravity" ? "Workflow" : "Command",
-            hint: target === "google-antigravity" ? "A workflow template" : "A reusable prompt template",
+            hint:
+              target === "google-antigravity"
+                ? "A workflow template"
+                : "A reusable prompt template",
           },
           {
             value: "rule",
@@ -180,7 +180,8 @@ export const addCommand = defineCommand({
     } else {
       const nameResult = await p.text({
         message: `Enter ${itemLabel} name:`,
-        placeholder: itemType === "command" ? "my-command" : itemType === "rule" ? "my-rule" : "my-skill",
+        placeholder:
+          itemType === "command" ? "my-command" : itemType === "rule" ? "my-rule" : "my-skill",
         validate: (value) => {
           if (!value.trim()) return "Name is required";
           if (value.length < 2) return "Name must be at least 2 characters";
@@ -199,7 +200,6 @@ export const addCommand = defineCommand({
     const slug = generateSlug(itemName);
     const isCommand = itemType === "command";
     const isSkill = itemType === "skill";
-    const isRule = itemType === "rule";
 
     let targetPath: string;
     let displayPath: string;
@@ -255,31 +255,13 @@ export const addCommand = defineCommand({
         ensureDir(targetPath);
         ensureDir(join(targetPath, "references"));
         const skillMdPath = join(targetPath, "SKILL.md");
-        writeFile(skillMdPath, SKILL_TEMPLATE);
+        writeFile(skillMdPath, buildSkillTemplate(slug));
         writeFile(join(targetPath, "references", "example.md"), SKILL_REFERENCE_TEMPLATE);
-
-        if (target === "cursor") {
-          const skillMdcPath = join(targetPath, "SKILL.mdc");
-          const content = readFile(skillMdPath);
-          writeFile(skillMdcPath, content);
-          deleteFile(skillMdPath);
-        }
       } else {
         const targetDir = isCommand ? directories.commandsDir : directories.rulesDir;
         ensureDir(targetDir);
-        const template = isCommand ? COMMAND_TEMPLATE : RULE_TEMPLATE;
-
-        if (isCommand) {
-          writeFile(targetPath, template);
-        } else if (isRule) {
-          writeFile(targetPath, template);
-          if (target === "cursor") {
-            const mdcPath = join(targetDir, convertMdToMdc(`${slug}.md`));
-            const content = readFile(targetPath);
-            writeFile(mdcPath, content);
-            deleteFile(targetPath);
-          }
-        }
+        const ruleTemplate = target === "grok-build" ? RULE_BODY_TEMPLATE : RULE_TEMPLATE;
+        writeFile(targetPath, isCommand ? COMMAND_TEMPLATE : ruleTemplate);
       }
 
       s.stop(`${itemLabel.charAt(0).toUpperCase() + itemLabel.slice(1)} created`);
@@ -288,20 +270,18 @@ export const addCommand = defineCommand({
       console.log(pc.dim("  Target: ") + highlight(targetConfig.label));
       if (isSkill) {
         console.log(pc.dim("  Directory: ") + highlight(displayPath));
-        const skillFileName = target === "cursor" ? "SKILL.mdc" : "SKILL.md";
-        console.log(pc.dim("  Main file: ") + highlight(join(displayPath, skillFileName)));
+        console.log(pc.dim("  Main file: ") + highlight(join(displayPath, "SKILL.md")));
       } else if (isCommand) {
         console.log(pc.dim("  File: ") + highlight(displayPath));
       } else {
-        const finalPath = target === "cursor"
-          ? join(directories.rulesDir, convertMdToMdc(`${slug}.md`))
-          : targetPath;
-        console.log(pc.dim("  File: ") + highlight(finalPath));
+        console.log(pc.dim("  File: ") + highlight(targetPath));
       }
       console.log();
 
       p.outro(
-        pc.green(`✨ ${itemLabel.charAt(0).toUpperCase() + itemLabel.slice(1)} created! Edit the file to customize it.`)
+        pc.green(
+          `✨ ${itemLabel.charAt(0).toUpperCase() + itemLabel.slice(1)} created! Edit the file to customize it.`,
+        ),
       );
     } catch (error) {
       s.stop("Failed");

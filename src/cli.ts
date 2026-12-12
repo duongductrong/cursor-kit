@@ -1,23 +1,23 @@
-import { defineCommand, runMain } from "citty";
 import { createRequire } from "node:module";
-import { printBanner, printVersion } from "./utils/branding";
-import { initCommand } from "./commands/init";
+import { defineCommand, runMain } from "citty";
 import { addCommand } from "./commands/add";
-import { pullCommand } from "./commands/pull";
-import { listCommand } from "./commands/list";
-import { removeCommand } from "./commands/remove";
+import { initCommand } from "./commands/init";
 import { instanceCommand } from "./commands/instance";
-import { shareCommand } from "./commands/share";
+import { listCommand } from "./commands/list";
+import { pullCommand } from "./commands/pull";
 import { receiveCommand } from "./commands/receive";
+import { removeCommand } from "./commands/remove";
+import { shareCommand } from "./commands/share";
+import { printBanner, printVersion } from "./utils/branding";
 
 const require = createRequire(import.meta.url);
 const pkg = require("../package.json") as { version: string };
 
 const main = defineCommand({
   meta: {
-    name: "cursor-kit",
+    name: "grok-build-kit",
     version: pkg.version,
-    description: "CLI toolkit to manage Cursor IDE rules and commands",
+    description: "CLI toolkit to manage Grok Build rules, commands, and skills",
   },
   setup() {
     printBanner();
@@ -36,4 +36,3 @@ const main = defineCommand({
 });
 
 runMain(main);
-

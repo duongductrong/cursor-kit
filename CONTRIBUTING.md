@@ -1,4 +1,4 @@
-# Contributing to cursor-kit
+# Contributing to grok-build-kit
 
 Thank you for contributing! This guide will help you understand our development workflow.
 
@@ -50,9 +50,9 @@ feat(cli): add interactive mode for init command
 fix(pull): resolve file path issues on Windows
 
 # Breaking change → bumps MAJOR
-feat!: rename cursor-kit commands to ck shorthand
+feat!: rename grok-build-kit commands to ck shorthand
 
-BREAKING CHANGE: All commands now use `ck` prefix instead of `cursor-kit`
+BREAKING CHANGE: All commands now use `ck` prefix instead of `grok-build-kit`
 ```
 
 ## Release Process

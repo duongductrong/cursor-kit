@@ -19,32 +19,25 @@ export function HeroSection() {
 
           {/* Headline */}
           <h1 className="max-w-3xl bg-gradient-to-br from-foreground via-foreground to-foreground/70 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl md:text-6xl">
-            Manage, share, and sync your{" "}
-            <span className="text-primary">AI IDE configurations</span>
+            Manage, share, and sync your <span className="text-primary">AI IDE configurations</span>
           </h1>
 
           {/* Subheadline */}
           <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            A CLI toolkit for Cursor IDE and GitHub Copilot. Commands, rules,
-            and skills—all version-controlled and shareable.
+            A CLI toolkit for Grok Build and GitHub Copilot. Commands, rules, and skills—all
+            version-controlled and shareable.
           </p>
 
           {/* CTAs */}
           <div className="mt-2 flex flex-col items-center gap-4 sm:flex-row">
             <Button size="lg" className="gap-2 px-8" asChild>
-              <Link
-                href="https://www.npmjs.com/package/cursor-kit-cli"
-                target="_blank"
-              >
+              <Link href="https://www.npmjs.com/package/grok-build-kit-cli" target="_blank">
                 Get Started
                 <ArrowRight className="size-4" />
               </Link>
             </Button>
             <Button variant="outline" size="lg" className="px-8" asChild>
-              <Link
-                href="https://github.com/duongductrong/cursor-kit"
-                target="_blank"
-              >
+              <Link href="https://github.com/JoaoVictorLouro/grok-build-kit" target="_blank">
                 View on GitHub
               </Link>
             </Button>

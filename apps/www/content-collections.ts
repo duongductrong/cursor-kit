@@ -1,4 +1,3 @@
-
 import { defineCollection, defineConfig } from "@content-collections/core";
 import { compileMDX } from "@content-collections/mdx";
 import rehypePrettyCode from "rehype-pretty-code";

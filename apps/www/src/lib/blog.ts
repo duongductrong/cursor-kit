@@ -1,4 +1,3 @@
-
 import { allPosts } from "content-collections";
 
 export interface BlogPost {
@@ -23,9 +22,11 @@ export function getAllPosts() {
 }
 
 export function getPostBySlug(slug: string) {
-  return allPosts.find((post) => post.slug === slug || post.slug === `content/blog/${slug}`) || null;
+  return (
+    allPosts.find((post) => post.slug === slug || post.slug === `content/blog/${slug}`) || null
+  );
 }
 
 export function getAllSlugs() {
-  return allPosts.map(post => post.slug);
+  return allPosts.map((post) => post.slug);
 }

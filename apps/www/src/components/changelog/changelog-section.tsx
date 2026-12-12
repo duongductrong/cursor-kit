@@ -1,5 +1,5 @@
-import { ChangelogEntry } from "./changelog-entry";
 import type { ChangelogEntry as EntryType } from "@/lib/changelog";
+import { ChangelogEntry } from "./changelog-entry";
 
 interface ChangelogSectionProps {
   entries: EntryType[];
@@ -11,11 +11,7 @@ export function ChangelogSection({ entries }: ChangelogSectionProps) {
       <div className="mx-auto max-w-3xl px-6">
         <div className="space-y-0">
           {entries.map((entry, index) => (
-            <ChangelogEntry
-              key={entry.version}
-              entry={entry}
-              isLatest={index === 0}
-            />
+            <ChangelogEntry key={entry.version} entry={entry} isLatest={index === 0} />
           ))}
         </div>
       </div>

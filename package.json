@@ -1,7 +1,7 @@
 {
-  "name": "cursor-kit-cli",
+  "name": "grok-build-kit-cli",
   "version": "1.7.0-beta.3",
-  "description": "CLI toolkit to manage Cursor IDE rules and commands",
+  "description": "CLI toolkit to manage Grok Build rules, commands, and skills",
   "type": "module",
   "exports": {
     ".": {
@@ -13,15 +13,11 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "cursor-kit": "./dist/cli.js",
-    "cursorkit": "./dist/cli.js",
+    "grok-build-kit": "./dist/cli.js",
+    "gbk": "./dist/cli.js",
     "ck": "./dist/cli.js"
   },
-  "files": [
-    "dist",
-    "templates",
-    "bin"
-  ],
+  "files": ["dist", "templates", "bin"],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
@@ -30,20 +26,12 @@
     "lint": "biome check --write",
     "prepublishOnly": "npm run build"
   },
-  "keywords": [
-    "cursor",
-    "cursor-ide",
-    "cli",
-    "rules",
-    "commands",
-    "ai",
-    "productivity"
-  ],
+  "keywords": ["grok", "grok-build", "cli", "rules", "commands", "ai", "productivity"],
   "author": "",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/duongductrong/cursor-kit"
+    "url": "https://github.com/JoaoVictorLouro/grok-build-kit"
   },
   "engines": {
     "node": ">=18.0.0"

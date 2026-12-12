@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { Post } from "content-collections";
+import Link from "next/link";
 
 interface BlogItemProps {
   post: Post;
@@ -7,8 +7,8 @@ interface BlogItemProps {
 
 function BlogItem({ post }: BlogItemProps) {
   return (
-    <Link 
-      href={`/blog/${post.slug}`} 
+    <Link
+      href={`/blog/${post.slug}`}
       className="group flex items-baseline justify-between gap-4 py-3 transition-colors hover:text-foreground"
     >
       <span className="text-base font-medium text-foreground/90 transition-colors group-hover:text-foreground md:text-lg">
@@ -33,9 +33,7 @@ export function BlogList({ posts }: BlogListProps) {
     return (
       <section className="pb-24">
         <div className="mx-auto max-w-4xl px-6">
-          <p className="text-muted-foreground/60">
-            No posts yet. Check back soon.
-          </p>
+          <p className="text-muted-foreground/60">No posts yet. Check back soon.</p>
         </div>
       </section>
     );
@@ -52,7 +50,9 @@ export function BlogList({ posts }: BlogListProps) {
   }, {});
 
   // Sort years in descending order
-  const sortedYears = Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a));
+  const sortedYears = Object.keys(postsByYear).sort(
+    (a, b) => Number.parseInt(b) - Number.parseInt(a),
+  );
 
   return (
     <section className="pb-24">

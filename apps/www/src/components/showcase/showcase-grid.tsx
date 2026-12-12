@@ -29,12 +29,7 @@ export function ShowcaseGrid() {
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
           {showcases.map((showcase, index) => (
-            <ShowcaseCard
-              key={showcase.id}
-              showcase={showcase}
-              index={index}
-              size="large"
-            />
+            <ShowcaseCard key={showcase.id} showcase={showcase} index={index} size="large" />
           ))}
         </div>
 

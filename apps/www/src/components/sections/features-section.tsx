@@ -1,12 +1,5 @@
 import { FeatureCard } from "@/components/feature-card";
-import {
-  FileText,
-  BookOpen,
-  GraduationCap,
-  RefreshCw,
-  Target,
-  Layers,
-} from "lucide-react";
+import { BookOpen, FileText, GraduationCap, Layers, RefreshCw, Target } from "lucide-react";
 
 const features = [
   {
@@ -18,32 +11,27 @@ const features = [
   {
     icon: BookOpen,
     title: "Rules",
-    description:
-      "Project-specific AI behavior guidelines like coding-style and git conventions.",
+    description: "Project-specific AI behavior guidelines like coding-style and git conventions.",
   },
   {
     icon: GraduationCap,
     title: "Skills",
-    description:
-      "Comprehensive guides with references for aesthetic, frontend, backend, and more.",
+    description: "Comprehensive guides with references for aesthetic, frontend, backend, and more.",
   },
   {
     icon: RefreshCw,
     title: "Sync",
-    description:
-      "Pull the latest updates from the cursor-kit community repository anytime.",
+    description: "Pull the latest updates from the grok-build-kit community repository anytime.",
   },
   {
     icon: Target,
     title: "Multi-Target",
-    description:
-      "Support for both Cursor IDE and GitHub Copilot with one unified toolkit.",
+    description: "Support for both Grok Build and GitHub Copilot with one unified toolkit.",
   },
   {
     icon: Layers,
     title: "Multi-Instance",
-    description:
-      "Run multiple Cursor accounts simultaneously on macOS with separate data.",
+    description: "Run multiple Grok Build accounts simultaneously on macOS with separate data.",
   },
 ];
 

@@ -1,15 +1,15 @@
 import {
-  Sparkles,
-  Zap,
   Box,
-  Palette,
   Code2,
-  Globe,
-  Terminal,
-  Settings,
   FileCode,
-  Workflow,
+  Globe,
   type LucideIcon,
+  Palette,
+  Settings,
+  Sparkles,
+  Terminal,
+  Workflow,
+  Zap,
 } from "lucide-react";
 
 export type RoadmapStatus = "completed" | "in-progress" | "planned";
@@ -63,7 +63,7 @@ export const roadmapItems: RoadmapItem[] = [
     id: "3",
     title: "Multi-Instance Support",
     description:
-      "Added ability to run multiple Cursor instances on macOS with separate user data.",
+      "Added ability to run multiple Grok Build instances on macOS with separate user data.",
     status: "completed",
     priority: "medium",
     category: "features",
@@ -115,7 +115,7 @@ export const roadmapItems: RoadmapItem[] = [
     id: "7",
     title: "VS Code Extension",
     description:
-      "Native VS Code extension for managing cursor-kit templates directly from the editor.",
+      "Native VS Code extension for managing grok-build-kit templates directly from the editor.",
     status: "planned",
     priority: "high",
     category: "integration",
@@ -163,9 +163,7 @@ export const roadmapItems: RoadmapItem[] = [
 
 export const getRoadmapStats = () => {
   const completed = roadmapItems.filter((item) => item.status === "completed");
-  const inProgress = roadmapItems.filter(
-    (item) => item.status === "in-progress",
-  );
+  const inProgress = roadmapItems.filter((item) => item.status === "in-progress");
   const planned = roadmapItems.filter((item) => item.status === "planned");
 
   return {
@@ -184,8 +182,7 @@ export const getCategoryColor = (category: RoadmapCategory) => {
   const colors: Record<RoadmapCategory, string> = {
     features: "bg-blue-500/10 text-blue-500 border-blue-500/20",
     performance: "bg-green-500/10 text-green-500 border-green-500/20",
-    "developer-experience":
-      "bg-purple-500/10 text-purple-500 border-purple-500/20",
+    "developer-experience": "bg-purple-500/10 text-purple-500 border-purple-500/20",
     design: "bg-pink-500/10 text-pink-500 border-pink-500/20",
     integration: "bg-orange-500/10 text-orange-500 border-orange-500/20",
   };
@@ -209,4 +206,3 @@ export const getPriorityIcon = (priority: RoadmapPriority) => {
   };
   return icons[priority];
 };
-

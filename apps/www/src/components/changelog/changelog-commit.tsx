@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ChangelogCommit as CommitType } from "@/lib/changelog";
+import Link from "next/link";
 
 interface ChangelogCommitProps {
   commit: CommitType;

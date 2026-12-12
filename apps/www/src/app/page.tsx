@@ -1,10 +1,10 @@
+import { BenefitsSection } from "@/components/sections/benefits-section";
+import { FeaturesSection } from "@/components/sections/features-section";
+import { Footer } from "@/components/sections/footer";
 import { Header } from "@/components/sections/header";
 import { HeroSection } from "@/components/sections/hero-section";
-import { FeaturesSection } from "@/components/sections/features-section";
-import { ScreenshotSection } from "@/components/sections/screenshot-section";
-import { BenefitsSection } from "@/components/sections/benefits-section";
 import { PricingSection } from "@/components/sections/pricing-section";
-import { Footer } from "@/components/sections/footer";
+import { ScreenshotSection } from "@/components/sections/screenshot-section";
 
 export default function Home() {
   return (

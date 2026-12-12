@@ -1,11 +1,11 @@
+import { ArticleFooter, ArticleHeader, mdxComponents } from "@/components/blog";
+import { Footer } from "@/components/sections/footer";
+import { Header } from "@/components/sections/header";
+import { getAllPosts, getAllSlugs, getPostBySlug } from "@/lib/blog";
+import { useMDXComponent } from "@content-collections/mdx/react";
+import type { Metadata } from "next";
 /* eslint-disable react-hooks/rules-of-hooks */
 import { notFound } from "next/navigation";
-import { Header } from "@/components/sections/header";
-import { Footer } from "@/components/sections/footer";
-import { ArticleHeader, ArticleFooter, mdxComponents } from "@/components/blog";
-import { getPostBySlug, getAllSlugs, getAllPosts } from "@/lib/blog";
-import type { Metadata } from "next";
-import { useMDXComponent } from "@content-collections/mdx/react";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -22,12 +22,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!post) {
     return {
-      title: "Post Not Found - Cursor Kit",
+      title: "Post Not Found - Grok Build Kit",
     };
   }
 
   return {
-    title: `${post.title} - Cursor Kit Blog`,
+    title: `${post.title} - Grok Build Kit Blog`,
     description: post.description,
   };
 }
@@ -42,8 +42,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   const allPosts = getAllPosts();
   const currentIndex = allPosts.findIndex((p) => p.slug === post.slug);
-  const prevPost =
-    currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : undefined;
+  const prevPost = currentIndex < allPosts.length - 1 ? allPosts[currentIndex + 1] : undefined;
   const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
 
   // Use MDX component from content-collections

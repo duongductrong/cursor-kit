@@ -21,4 +21,3 @@ declare module "ngrok" {
   export function getUrl(): string | null;
   export function getApi(): object | null;
 }
-

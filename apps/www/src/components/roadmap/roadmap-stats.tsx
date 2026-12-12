@@ -60,9 +60,7 @@ export function RoadmapStats() {
                 </div>
               </div>
               <div>
-                <p className="mb-1 text-3xl font-bold text-foreground">
-                  {stat.value}
-                </p>
+                <p className="mb-1 text-3xl font-bold text-foreground">{stat.value}</p>
                 <p className="text-sm text-muted-foreground">{stat.label}</p>
               </div>
             </div>
@@ -82,4 +80,3 @@ export function RoadmapStats() {
     </div>
   );
 }
-

@@ -2,20 +2,20 @@ import figlet from "figlet";
 import gradient from "gradient-string";
 import pc from "picocolors";
 
-const cursorGradient = gradient(["#00DC82", "#36E4DA", "#0047E1"]);
+const kitGradient = gradient(["#00DC82", "#36E4DA", "#0047E1"]);
 
 export function printBanner(): void {
-  const banner = figlet.textSync("Cursor Kit", {
+  const banner = figlet.textSync("Grok Build Kit", {
     font: "ANSI Shadow",
     horizontalLayout: "fitted",
   });
 
-  console.log(cursorGradient.multiline(banner));
+  console.log(kitGradient.multiline(banner));
   console.log();
   console.log(
     pc.dim("  ") +
       pc.bold(pc.cyan("✦")) +
-      pc.dim(" Supercharge your Cursor IDE with rules & commands")
+      pc.dim(" Supercharge Grok Build with rules, commands & skills"),
   );
   console.log();
 }
@@ -41,9 +41,7 @@ export function printDivider(): void {
 }
 
 export function printVersion(version: string): void {
-  console.log(
-    pc.dim("  ") + cursorGradient(`v${version}`) + pc.dim(" • Made with ♥")
-  );
+  console.log(pc.dim("  ") + kitGradient(`v${version}`) + pc.dim(" • Made with ♥"));
   console.log();
 }
 
@@ -60,6 +58,5 @@ export function bold(text: string): string {
 }
 
 export function gradientText(text: string): string {
-  return cursorGradient(text);
+  return kitGradient(text);
 }
-

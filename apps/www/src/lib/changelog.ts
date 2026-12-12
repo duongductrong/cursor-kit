@@ -35,9 +35,7 @@ const CATEGORY_MAP: Record<string, { emoji: string; title: string }> = {
 
 function parseCommit(line: string): ChangelogCommit | null {
   // Match patterns like: * feat(scope): message ([hash](url))
-  const commitMatch = line.match(
-    /^\*\s+(.+?)\s+\(\[([a-f0-9]+)\]\((https:\/\/[^)]+)\)\)$/
-  );
+  const commitMatch = line.match(/^\*\s+(.+?)\s+\(\[([a-f0-9]+)\]\((https:\/\/[^)]+)\)\)$/);
   if (commitMatch) {
     return {
       message: commitMatch[1].trim(),
@@ -48,7 +46,7 @@ function parseCommit(line: string): ChangelogCommit | null {
 
   // Match patterns like: * **scope:** message ([hash](url))
   const altMatch = line.match(
-    /^\*\s+\*\*([^:]+):\*\*\s+(.+?)\s+\(\[([a-f0-9]+)\]\((https:\/\/[^)]+)\)\)$/
+    /^\*\s+\*\*([^:]+):\*\*\s+(.+?)\s+\(\[([a-f0-9]+)\]\((https:\/\/[^)]+)\)\)$/,
   );
   if (altMatch) {
     return {
@@ -64,19 +62,15 @@ function parseCommit(line: string): ChangelogCommit | null {
 function parseVersion(
   content: string,
   startIndex: number,
-  endIndex: number
+  endIndex: number,
 ): ChangelogEntry | null {
   const section = content.slice(startIndex, endIndex);
   const lines = section.split("\n");
 
   // Parse version header: ## [1.4.0](url) (2025-12-07)
-  const headerMatch = lines[0].match(
-    /^##\s+\[([^\]]+)\]\(([^)]+)\)\s+\((\d{4}-\d{2}-\d{2})\)/
-  );
+  const headerMatch = lines[0].match(/^##\s+\[([^\]]+)\]\(([^)]+)\)\s+\((\d{4}-\d{2}-\d{2})\)/);
   // Also match: ## 1.0.0 (2025-11-29)
-  const simpleHeaderMatch = lines[0].match(
-    /^##\s+(\d+\.\d+\.\d+)\s+\((\d{4}-\d{2}-\d{2})\)/
-  );
+  const simpleHeaderMatch = lines[0].match(/^##\s+(\d+\.\d+\.\d+)\s+\((\d{4}-\d{2}-\d{2})\)/);
 
   if (!headerMatch && !simpleHeaderMatch) {
     return null;
@@ -85,7 +79,7 @@ function parseVersion(
   const version = headerMatch ? headerMatch[1] : simpleHeaderMatch![1];
   const url = headerMatch
     ? headerMatch[2]
-    : `https://github.com/duongductrong/cursor-kit/releases/tag/v${version}`;
+    : `https://github.com/JoaoVictorLouro/grok-build-kit/releases/tag/v${version}`;
   const date = headerMatch ? headerMatch[3] : simpleHeaderMatch![2];
 
   const categories: ChangelogCategory[] = [];

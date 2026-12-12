@@ -1,8 +1,8 @@
-import Link from "next/link";
-import { format } from "date-fns";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Calendar, Clock, User } from "lucide-react";
 import type { Post } from "content-collections";
+import { format } from "date-fns";
+import { ArrowRight, Calendar, Clock, User } from "lucide-react";
+import Link from "next/link";
 
 interface BlogCardProps {
   post: Post;
@@ -15,7 +15,7 @@ export function BlogCard({ post, featured }: BlogCardProps) {
       <article
         className={cn(
           "relative overflow-hidden rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:border-[var(--gradient-mid)]/50 hover:shadow-lg hover:shadow-[var(--gradient-mid)]/5",
-          featured ? "md:col-span-2" : ""
+          featured ? "md:col-span-2" : "",
         )}
       >
         {featured && (
@@ -27,31 +27,29 @@ export function BlogCard({ post, featured }: BlogCardProps) {
         )}
 
         {post.tags && (
-            <div className="mb-4 flex flex-wrap gap-2">
+          <div className="mb-4 flex flex-wrap gap-2">
             {post.tags.slice(0, 3).map((tag) => (
-                <span
+              <span
                 key={tag}
                 className="rounded-md bg-secondary px-2 py-1 text-xs text-muted-foreground"
-                >
+              >
                 {tag}
-                </span>
+              </span>
             ))}
-            </div>
+          </div>
         )}
 
         <h2
           className={cn(
             "mb-3 font-semibold tracking-tight transition-colors group-hover:text-[var(--gradient-mid)]",
-            featured ? "text-2xl md:text-3xl" : "text-xl"
+            featured ? "text-2xl md:text-3xl" : "text-xl",
           )}
         >
           {post.title}
         </h2>
 
         {post.description && (
-            <p className="mb-6 line-clamp-2 text-muted-foreground">
-            {post.description}
-            </p>
+          <p className="mb-6 line-clamp-2 text-muted-foreground">{post.description}</p>
         )}
 
         <div className="flex items-center justify-between">
@@ -65,10 +63,10 @@ export function BlogCard({ post, featured }: BlogCardProps) {
               })}
             </span>
             {post.readingTime && (
-                <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5">
                 <Clock className="size-4" />
                 {post.readingTime} min read
-                </span>
+              </span>
             )}
           </div>
 

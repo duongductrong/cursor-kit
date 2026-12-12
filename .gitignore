@@ -42,7 +42,7 @@ yarn.lock
 # Google AntiGravity
 .agent/
 
-# Cursor
+# Cursor (legacy)
 .cursor/
 
 # Github Copilot

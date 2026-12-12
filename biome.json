@@ -25,7 +25,6 @@
     }
   },
   "files": {
-    "ignore": ["dist/", "node_modules/", "*.md", "*.mdc"]
+    "ignore": ["dist/", "node_modules/", "*.md", "*.mdc", "templates/", ".grok/", "apps/"]
   }
 }
-

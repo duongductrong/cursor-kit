@@ -24,12 +24,9 @@ async function createLocaltunnel(port: number): Promise<TunnelConnection> {
   } catch (error) {
     if (
       error instanceof Error &&
-      (error.message.includes("Cannot find module") ||
-        error.message.includes("MODULE_NOT_FOUND"))
+      (error.message.includes("Cannot find module") || error.message.includes("MODULE_NOT_FOUND"))
     ) {
-      throw new Error(
-        "localtunnel is not installed. Run: npm install localtunnel"
-      );
+      throw new Error("localtunnel is not installed. Run: npm install localtunnel");
     }
     throw error;
   }
@@ -50,21 +47,17 @@ async function createNgrokTunnel(port: number): Promise<TunnelConnection> {
   } catch (error) {
     if (
       error instanceof Error &&
-      (error.message.includes("Cannot find module") ||
-        error.message.includes("MODULE_NOT_FOUND"))
+      (error.message.includes("Cannot find module") || error.message.includes("MODULE_NOT_FOUND"))
     ) {
       throw new Error(
         "ngrok is not installed. Run: npm install ngrok\n" +
-          "Then configure your auth token: npx ngrok config add-authtoken <your-token>"
+          "Then configure your auth token: npx ngrok config add-authtoken <your-token>",
       );
     }
-    if (
-      error instanceof Error &&
-      error.message.includes("authtoken")
-    ) {
+    if (error instanceof Error && error.message.includes("authtoken")) {
       throw new Error(
         "ngrok requires an auth token. Get one at https://dashboard.ngrok.com/get-started/your-authtoken\n" +
-          "Then run: npx ngrok config add-authtoken <your-token>"
+          "Then run: npx ngrok config add-authtoken <your-token>",
       );
     }
     throw error;
@@ -73,7 +66,7 @@ async function createNgrokTunnel(port: number): Promise<TunnelConnection> {
 
 export async function createTunnel(
   port: number,
-  provider: TunnelProvider
+  provider: TunnelProvider,
 ): Promise<TunnelConnection> {
   switch (provider) {
     case "localtunnel":
@@ -93,4 +86,3 @@ export function getTunnelProviderLabel(provider: TunnelProvider): string {
       return "ngrok";
   }
 }
-

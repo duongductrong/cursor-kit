@@ -12,8 +12,8 @@ const archiver = require("archiver");
 const { PassThrough } = require("node:stream");
 
 const TEST_PORT = 9876;
-const CURSOR_DIR = join(process.cwd(), ".cursor");
-const OUTPUT_FILE = join(tmpdir(), "cursor-kit-test-output.zip");
+const GROK_DIR = join(process.cwd(), ".grok");
+const OUTPUT_FILE = join(tmpdir(), "grok-build-kit-test-output.zip");
 
 async function runTest() {
   console.log("🧪 Testing share/receive fix...\n");
@@ -23,9 +23,9 @@ async function runTest() {
     rmSync(OUTPUT_FILE);
   }
 
-  // Check if .cursor directory exists
-  if (!existsSync(CURSOR_DIR)) {
-    console.log("❌ No .cursor directory found. Cannot run test.");
+  // Check if .grok directory exists
+  if (!existsSync(GROK_DIR)) {
+    console.log("❌ No .grok directory found. Cannot run test.");
     process.exit(1);
   }
 
@@ -76,7 +76,7 @@ async function runTest() {
         res.destroy();
       });
 
-      archive.directory(CURSOR_DIR, ".cursor");
+      archive.directory(GROK_DIR, ".grok");
       archive.finalize();
       archive.pipe(res);
     });
@@ -158,4 +158,3 @@ runTest()
     console.error("\n❌ TEST FAILED:", err.message);
     process.exit(1);
   });
-

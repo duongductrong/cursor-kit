@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import type { Post } from "content-collections";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 
 interface ArticleHeaderProps {
   post: Post;
@@ -31,9 +31,7 @@ export function ArticleHeader({ post }: ArticleHeaderProps) {
         </h1>
 
         {post.description && (
-          <p className="mt-6 text-lg text-muted-foreground/80 md:text-xl">
-            {post.description}
-          </p>
+          <p className="mt-6 text-lg text-muted-foreground/80 md:text-xl">{post.description}</p>
         )}
       </div>
     </header>

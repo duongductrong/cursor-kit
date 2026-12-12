@@ -1,4 +1,4 @@
-import { Terminal, Command } from "lucide-react";
+import { Command, Terminal } from "lucide-react";
 
 const installMethods = [
   {
@@ -6,11 +6,11 @@ const installMethods = [
     icon: Terminal,
     description: "Get started in seconds with npm or npx.",
     commands: [
-      "npm install -g cursor-kit-cli",
+      "npm install -g grok-build-kit-cli",
       "# Or use directly",
-      "npx cursor-kit-cli init",
+      "npx grok-build-kit-cli init",
     ],
-    note: "CLI aliases: cursor-kit, cursorkit, ck",
+    note: "CLI aliases: grok-build-kit, gbk, ck",
   },
   {
     title: "Key Commands",
@@ -53,12 +53,8 @@ export function BenefitsSection() {
                     <Icon className="size-5 text-[var(--gradient-mid)]" strokeWidth={1.5} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">
-                      {method.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {method.description}
-                    </p>
+                    <h3 className="font-semibold text-foreground">{method.title}</h3>
+                    <p className="text-sm text-muted-foreground">{method.description}</p>
                   </div>
                 </div>
 
@@ -66,11 +62,7 @@ export function BenefitsSection() {
                   {method.commands.map((cmd, i) => (
                     <p
                       key={i}
-                      className={
-                        cmd.startsWith("#")
-                          ? "text-muted-foreground"
-                          : "text-foreground"
-                      }
+                      className={cmd.startsWith("#") ? "text-muted-foreground" : "text-foreground"}
                     >
                       {cmd}
                     </p>

@@ -1,41 +1,38 @@
-import { defineCommand } from "citty";
-import * as p from "@clack/prompts";
-import pc from "picocolors";
 import { join } from "node:path";
+import * as p from "@clack/prompts";
+import { defineCommand } from "citty";
+import pc from "picocolors";
+import type { InstructionTarget } from "../types/init";
+import { highlight, printDivider, printSuccess } from "../utils/branding";
+import { checkCopilotConflicts, installCopilotInstructions } from "../utils/copilot";
 import {
   ensureDir,
-  getCursorDir,
-  getCommandsDir,
-  getRulesDir,
-  getSkillsDir,
-  getConflictingFiles,
-  getConflictingDirs,
-  writeFile,
   getAgentDir,
   getAgentRulesDir,
-  getAgentWorkflowsDir,
   getAgentSkillsDir,
+  getAgentWorkflowsDir,
+  getCommandsDir,
+  getConflictingDirs,
+  getConflictingFiles,
+  getGrokDir,
+  getRulesDir,
+  getSkillsDir,
+  writeFile,
 } from "../utils/fs";
-import { highlight, printDivider, printSuccess } from "../utils/branding";
+import { isValidTarget, resolveTargetAlias } from "../utils/target";
 import {
-  fetchTemplateManifest,
-  fetchMultipleTemplates,
-  getTemplateLabel,
-  getSkillLabel,
-  copyLocalSkill,
-  convertMdToMdc,
-  transformTocContentForCursor,
-  transformRuleForAntiGravity,
-  transformCommandToWorkflow,
-  copyLocalSkillForAntiGravity,
   type TemplateManifest,
   type TemplateType,
+  copyLocalSkill,
+  copyLocalSkillForAntiGravity,
+  fetchMultipleTemplates,
+  fetchTemplateManifest,
+  getSkillLabel,
+  getTemplateLabel,
+  transformCommandToWorkflow,
+  transformRuleForAntiGravity,
+  transformRuleForGrok,
 } from "../utils/templates";
-import { type InstructionTarget } from "../types/init";
-import {
-  checkCopilotConflicts,
-  installCopilotInstructions,
-} from "../utils/copilot";
 
 type ConflictStrategy = "overwrite" | "merge" | "cancel";
 
@@ -49,9 +46,9 @@ async function promptTargetSelection(): Promise<InstructionTarget | symbol> {
     message: "Which AI IDE are you using?",
     options: [
       {
-        value: "cursor" as const,
-        label: "Cursor",
-        hint: "Generate .cursor/ directory structure",
+        value: "grok-build" as const,
+        label: "Grok Build",
+        hint: "Generate .grok/ directory structure",
       },
       {
         value: "github-copilot" as const,
@@ -64,7 +61,7 @@ async function promptTargetSelection(): Promise<InstructionTarget | symbol> {
         hint: "Generate .agent/ directory with rules and workflows",
       },
     ],
-    initialValue: "cursor",
+    initialValue: "grok-build",
   });
 }
 
@@ -80,7 +77,7 @@ async function handleCopilotInstallation(
   },
   shouldInitCommands: boolean,
   shouldInitRules: boolean,
-  shouldInitSkills: boolean
+  shouldInitSkills: boolean,
 ): Promise<void> {
   const s = p.spinner();
 
@@ -133,11 +130,7 @@ async function handleCopilotInstallation(
     }
   }
 
-  if (
-    selectedCommands.length === 0 &&
-    selectedRules.length === 0 &&
-    selectedSkills.length === 0
-  ) {
+  if (selectedCommands.length === 0 && selectedRules.length === 0 && selectedSkills.length === 0) {
     p.cancel("No templates selected");
     process.exit(0);
   }
@@ -148,7 +141,7 @@ async function handleCopilotInstallation(
       cwd,
       selectedCommands,
       selectedRules,
-      selectedSkills
+      selectedSkills,
     );
     s.stop("GitHub Copilot instructions installed");
 
@@ -180,9 +173,7 @@ async function handleCopilotInstallation(
     p.outro(pc.green("✨ GitHub Copilot instructions created successfully!"));
   } catch (error) {
     s.stop("Failed");
-    p.cancel(
-      `Error: ${error instanceof Error ? error.message : "Unknown error"}`
-    );
+    p.cancel(`Error: ${error instanceof Error ? error.message : "Unknown error"}`);
     process.exit(1);
   }
 }
@@ -199,7 +190,7 @@ async function handleAntiGravityInstallation(
   },
   shouldInitCommands: boolean,
   shouldInitRules: boolean,
-  shouldInitSkills: boolean
+  shouldInitSkills: boolean,
 ): Promise<void> {
   const s = p.spinner();
   const agentDir = getAgentDir(cwd);
@@ -212,7 +203,10 @@ async function handleAntiGravityInstallation(
   const existingWorkflows = getConflictingFiles(workflowsDir, manifest.commands);
   const existingSkills = getConflictingDirs(skillsDir, manifest.skills);
 
-  if ((existingRules.length > 0 || existingWorkflows.length > 0 || existingSkills.length > 0) && !args.force) {
+  if (
+    (existingRules.length > 0 || existingWorkflows.length > 0 || existingSkills.length > 0) &&
+    !args.force
+  ) {
     console.log();
     console.log(pc.yellow("⚠ Existing files found:"));
     for (const file of [...existingRules, ...existingWorkflows, ...existingSkills]) {
@@ -296,7 +290,7 @@ async function handleAntiGravityInstallation(
     if (selectedCommands.length > 0) {
       s.start("Installing workflows...");
       const templates = await fetchMultipleTemplates("commands", selectedCommands);
-      
+
       for (const [filename, content] of templates) {
         const transformedContent = transformCommandToWorkflow(content, filename);
         const filePath = join(workflowsDir, filename);
@@ -310,7 +304,7 @@ async function handleAntiGravityInstallation(
     if (selectedRules.length > 0) {
       s.start("Installing rules...");
       const templates = await fetchMultipleTemplates("rules", selectedRules);
-      
+
       for (const [filename, content] of templates) {
         const transformedContent = transformRuleForAntiGravity(content, filename);
         const filePath = join(rulesDir, filename);
@@ -360,16 +354,14 @@ async function handleAntiGravityInstallation(
     p.outro(pc.green("✨ Google AntiGravity configuration created successfully!"));
   } catch (error) {
     s.stop("Failed");
-    p.cancel(
-      `Error: ${error instanceof Error ? error.message : "Unknown error"}`
-    );
+    p.cancel(`Error: ${error instanceof Error ? error.message : "Unknown error"}`);
     process.exit(1);
   }
 }
 
 async function selectTemplates(
   type: TemplateType,
-  availableTemplates: string[]
+  availableTemplates: string[],
 ): Promise<string[] | symbol> {
   const labelFn = type === "skills" ? getSkillLabel : getTemplateLabel;
 
@@ -410,12 +402,10 @@ async function selectTemplates(
 
 async function handleConflicts(
   type: TemplateType,
-  conflictingFiles: string[]
+  conflictingFiles: string[],
 ): Promise<ConflictStrategy | symbol> {
   console.log();
-  console.log(
-    pc.yellow(`⚠ ${conflictingFiles.length} existing ${type} found:`)
-  );
+  console.log(pc.yellow(`⚠ ${conflictingFiles.length} existing ${type} found:`));
   for (const file of conflictingFiles) {
     console.log(pc.dim(`   └─ ${file}`));
   }
@@ -450,35 +440,17 @@ async function installTemplates(
   targetDir: string,
   selectedTemplates: string[],
   conflictStrategy: ConflictStrategy,
-  target: InstructionTarget
+  target: InstructionTarget,
 ): Promise<InitResult> {
   const result: InitResult = { added: [], skipped: [] };
-  
-  // For Cursor target, rules need .mdc extension, commands stay .md
-  // For GitHub Copilot, everything stays .md
-  const expectedFilenames = selectedTemplates.map((filename) => {
-    if (target === "cursor" && type === "rules" && filename.endsWith(".md")) {
-      return convertMdToMdc(filename);
-    }
-    return filename;
-  });
-  
-  const conflictingFiles = getConflictingFiles(targetDir, expectedFilenames);
+
+  const conflictingFiles = getConflictingFiles(targetDir, selectedTemplates);
 
   let templatesToInstall: string[];
 
   if (conflictStrategy === "merge") {
-    templatesToInstall = selectedTemplates.filter(
-      (t) => {
-        const expectedName = target === "cursor" && type === "rules" && t.endsWith(".md")
-          ? convertMdToMdc(t)
-          : t;
-        return !conflictingFiles.includes(expectedName);
-      }
-    );
-    result.skipped = conflictingFiles.filter((f) =>
-      expectedFilenames.includes(f)
-    );
+    templatesToInstall = selectedTemplates.filter((t) => !conflictingFiles.includes(t));
+    result.skipped = conflictingFiles.filter((f) => selectedTemplates.includes(f));
   } else {
     templatesToInstall = selectedTemplates;
   }
@@ -492,20 +464,11 @@ async function installTemplates(
   ensureDir(targetDir);
 
   for (const [filename, content] of templates) {
-    // Convert .md to .mdc for rules when target is cursor
-    const outputFilename = target === "cursor" && type === "rules" && filename.endsWith(".md")
-      ? convertMdToMdc(filename)
-      : filename;
-    
-    // Transform toc.md content for Cursor to fix links
-    let transformedContent = content;
-    if (target === "cursor" && type === "rules" && filename === "toc.md") {
-      transformedContent = transformTocContentForCursor(content);
-    }
-    
-    const filePath = join(targetDir, outputFilename);
-    writeFile(filePath, transformedContent);
-    result.added.push(outputFilename);
+    const transformedContent =
+      target === "grok-build" && type === "rules" ? transformRuleForGrok(content) : content;
+
+    writeFile(join(targetDir, filename), transformedContent);
+    result.added.push(filename);
   }
 
   return result;
@@ -515,7 +478,6 @@ async function installSkills(
   targetDir: string,
   selectedSkills: string[],
   conflictStrategy: ConflictStrategy,
-  target: InstructionTarget
 ): Promise<InitResult> {
   const result: InitResult = { added: [], skipped: [] };
   const conflictingDirs = getConflictingDirs(targetDir, selectedSkills);
@@ -523,12 +485,8 @@ async function installSkills(
   let skillsToInstall: string[];
 
   if (conflictStrategy === "merge") {
-    skillsToInstall = selectedSkills.filter(
-      (s) => !conflictingDirs.includes(s)
-    );
-    result.skipped = conflictingDirs.filter((d) =>
-      selectedSkills.includes(d)
-    );
+    skillsToInstall = selectedSkills.filter((s) => !conflictingDirs.includes(s));
+    result.skipped = conflictingDirs.filter((d) => selectedSkills.includes(d));
   } else {
     skillsToInstall = selectedSkills;
   }
@@ -539,11 +497,8 @@ async function installSkills(
 
   ensureDir(targetDir);
 
-  // Convert SKILL.md to SKILL.mdc for Cursor target
-  const convertToMdc = target === "cursor";
-
   for (const skillName of skillsToInstall) {
-    const success = copyLocalSkill(skillName, targetDir, convertToMdc);
+    const success = copyLocalSkill(skillName, targetDir);
     if (success) {
       result.added.push(skillName);
     }
@@ -555,8 +510,7 @@ async function installSkills(
 export const initCommand = defineCommand({
   meta: {
     name: "init",
-    description:
-      "Initialize .cursor/commands, .cursor/rules, and .cursor/skills in your project",
+    description: "Initialize .grok/commands, .grok/rules, and .grok/skills in your project",
   },
   args: {
     force: {
@@ -592,13 +546,13 @@ export const initCommand = defineCommand({
     target: {
       type: "string",
       alias: "t",
-      description: "Target AI IDE: 'cursor', 'github-copilot', or 'google-antigravity'",
+      description: "Target AI IDE: 'grok-build', 'github-copilot', or 'google-antigravity'",
       default: undefined,
     },
   },
   async run({ args }) {
     const cwd = process.cwd();
-    const cursorDir = getCursorDir(cwd);
+    const grokDir = getGrokDir(cwd);
     const commandsDir = getCommandsDir(cwd);
     const rulesDir = getRulesDir(cwd);
     const skillsDir = getSkillsDir(cwd);
@@ -608,11 +562,12 @@ export const initCommand = defineCommand({
     const shouldInitRules = initAll || args.rules;
     const shouldInitSkills = initAll || args.skills;
 
-    p.intro(pc.bgCyan(pc.black(" cursor-kit init ")));
+    p.intro(pc.bgCyan(pc.black(" grok-build-kit init ")));
 
     let target: InstructionTarget;
-    if (args.target === "github-copilot" || args.target === "cursor" || args.target === "google-antigravity") {
-      target = args.target;
+    const requestedTarget = resolveTargetAlias(args.target);
+    if (isValidTarget(requestedTarget)) {
+      target = requestedTarget;
     } else {
       const selection = await promptTargetSelection();
       if (p.isCancel(selection)) {
@@ -632,9 +587,7 @@ export const initCommand = defineCommand({
       s.stop("Template manifest loaded");
     } catch (error) {
       s.stop("Failed to fetch manifest");
-      p.cancel(
-        `Error: ${error instanceof Error ? error.message : "Unknown error"}`
-      );
+      p.cancel(`Error: ${error instanceof Error ? error.message : "Unknown error"}`);
       process.exit(1);
     }
 
@@ -645,7 +598,7 @@ export const initCommand = defineCommand({
         args,
         shouldInitCommands,
         shouldInitRules,
-        shouldInitSkills
+        shouldInitSkills,
       );
       return;
     }
@@ -657,7 +610,7 @@ export const initCommand = defineCommand({
         args,
         shouldInitCommands,
         shouldInitRules,
-        shouldInitSkills
+        shouldInitSkills,
       );
       return;
     }
@@ -669,7 +622,7 @@ export const initCommand = defineCommand({
     } = {};
 
     try {
-      ensureDir(cursorDir);
+      ensureDir(grokDir);
 
       if (shouldInitCommands) {
         let selectedCommands: string[];
@@ -685,10 +638,7 @@ export const initCommand = defineCommand({
           selectedCommands = selection;
         }
 
-        const conflictingCommands = getConflictingFiles(
-          commandsDir,
-          selectedCommands
-        );
+        const conflictingCommands = getConflictingFiles(commandsDir, selectedCommands);
         let commandStrategy: ConflictStrategy = "overwrite";
 
         if (conflictingCommands.length > 0 && !args.force) {
@@ -706,7 +656,7 @@ export const initCommand = defineCommand({
           commandsDir,
           selectedCommands,
           commandStrategy,
-          target
+          target,
         );
         s.stop("Commands installed");
       }
@@ -725,13 +675,7 @@ export const initCommand = defineCommand({
           selectedRules = selection;
         }
 
-        // For Cursor, rules need .mdc extension, so check for .mdc files
-        const expectedRuleFilenames = selectedRules.map((filename) => {
-          return target === "cursor" && filename.endsWith(".md")
-            ? convertMdToMdc(filename)
-            : filename;
-        });
-        const conflictingRules = getConflictingFiles(rulesDir, expectedRuleFilenames);
+        const conflictingRules = getConflictingFiles(rulesDir, selectedRules);
         let ruleStrategy: ConflictStrategy = "overwrite";
 
         if (conflictingRules.length > 0 && !args.force) {
@@ -749,7 +693,7 @@ export const initCommand = defineCommand({
           rulesDir,
           selectedRules,
           ruleStrategy,
-          target
+          target,
         );
         s.stop("Rules installed");
       }
@@ -781,12 +725,7 @@ export const initCommand = defineCommand({
         }
 
         s.start("Installing skills...");
-        results.skills = await installSkills(
-          skillsDir,
-          selectedSkills,
-          skillStrategy,
-          target
-        );
+        results.skills = await installSkills(skillsDir, selectedSkills, skillStrategy);
         s.stop("Skills installed");
       }
 
@@ -797,7 +736,7 @@ export const initCommand = defineCommand({
         const { added, skipped } = results.commands;
         if (added.length > 0 || skipped.length > 0) {
           printSuccess(
-            `Commands: ${highlight(added.length.toString())} added${skipped.length > 0 ? `, ${pc.yellow(skipped.length.toString())} skipped` : ""}`
+            `Commands: ${highlight(added.length.toString())} added${skipped.length > 0 ? `, ${pc.yellow(skipped.length.toString())} skipped` : ""}`,
           );
           for (const f of added) {
             console.log(pc.dim(`   └─ ${pc.green("+")} ${f}`));
@@ -812,7 +751,7 @@ export const initCommand = defineCommand({
         const { added, skipped } = results.rules;
         if (added.length > 0 || skipped.length > 0) {
           printSuccess(
-            `Rules: ${highlight(added.length.toString())} added${skipped.length > 0 ? `, ${pc.yellow(skipped.length.toString())} skipped` : ""}`
+            `Rules: ${highlight(added.length.toString())} added${skipped.length > 0 ? `, ${pc.yellow(skipped.length.toString())} skipped` : ""}`,
           );
           for (const f of added) {
             console.log(pc.dim(`   └─ ${pc.green("+")} ${f}`));
@@ -827,7 +766,7 @@ export const initCommand = defineCommand({
         const { added, skipped } = results.skills;
         if (added.length > 0 || skipped.length > 0) {
           printSuccess(
-            `Skills: ${highlight(added.length.toString())} added${skipped.length > 0 ? `, ${pc.yellow(skipped.length.toString())} skipped` : ""}`
+            `Skills: ${highlight(added.length.toString())} added${skipped.length > 0 ? `, ${pc.yellow(skipped.length.toString())} skipped` : ""}`,
           );
           for (const f of added) {
             console.log(pc.dim(`   └─ ${pc.green("+")} ${f}`));
@@ -852,13 +791,11 @@ export const initCommand = defineCommand({
         p.outro(pc.yellow("No new templates added (all selected files already exist)"));
       } else {
         console.log();
-        p.outro(pc.green("✨ Cursor Kit initialized successfully!"));
+        p.outro(pc.green("✨ Grok Build Kit initialized successfully!"));
       }
     } catch (error) {
       s.stop("Failed");
-      p.cancel(
-        `Error: ${error instanceof Error ? error.message : "Unknown error"}`
-      );
+      p.cancel(`Error: ${error instanceof Error ? error.message : "Unknown error"}`);
       process.exit(1);
     }
   },

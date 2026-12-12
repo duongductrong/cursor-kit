@@ -76,7 +76,7 @@
   --sidebar-accent-foreground: #111418;
   --sidebar-border: #e5e7eb;
   --sidebar-ring: #111418;
-  
+
   /* Gradient accent colors */
   --gradient-start: #3b82f6;
   --gradient-mid: #8b5cf6;
@@ -115,7 +115,7 @@
   --sidebar-accent-foreground: #fafafa;
   --sidebar-border: #27272a;
   --sidebar-ring: #fafafa;
-  
+
   /* Gradient accent colors - slightly brighter for dark mode */
   --gradient-start: #60a5fa;
   --gradient-mid: #a78bfa;
@@ -134,26 +134,37 @@
 @layer utilities {
   /* Gradient text utility */
   .gradient-text {
-    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-mid), var(--gradient-end));
+    background: linear-gradient(
+      135deg,
+      var(--gradient-start),
+      var(--gradient-mid),
+      var(--gradient-end)
+    );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
-  
+
   /* Gradient background utility */
   .gradient-bg {
-    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-mid), var(--gradient-end));
+    background: linear-gradient(
+      135deg,
+      var(--gradient-start),
+      var(--gradient-mid),
+      var(--gradient-end)
+    );
   }
-  
+
   /* Subtle gradient background for icons/accents */
   .gradient-bg-subtle {
-    background: linear-gradient(135deg, 
+    background: linear-gradient(
+      135deg,
       color-mix(in srgb, var(--gradient-start) 15%, transparent),
       color-mix(in srgb, var(--gradient-mid) 15%, transparent),
       color-mix(in srgb, var(--gradient-end) 15%, transparent)
     );
   }
-  
+
   /* Floating gradient blob */
   .gradient-blob {
     background: radial-gradient(

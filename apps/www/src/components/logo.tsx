@@ -41,22 +41,22 @@ export function Logo({ size = 32, ...props }: LogoProps) {
       <g stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.9">
         {/* Inner dot/line */}
         <path d="M50 28L50 32" />
-        
+
         {/* First arc layer */}
         <path d="M42 36C42 31 46 28 50 28C54 28 58 31 58 36" />
-        
+
         {/* Second arc layer */}
         <path d="M38 42C38 33 43 26 50 26C57 26 62 33 62 42" />
-        
+
         {/* Third arc layer */}
         <path d="M34 48C34 36 40 27 50 27C60 27 66 36 66 48" />
-        
+
         {/* Fourth arc layer */}
         <path d="M30 55C30 39 38 28 50 28C62 28 70 39 70 55" />
-        
+
         {/* Fifth arc layer */}
         <path d="M26 62C26 42 36 30 50 30C64 30 74 42 74 62" />
-        
+
         {/* Bottom arcs - wrapping around */}
         <path d="M30 68C28 55 35 42 50 42C65 42 72 55 70 68" />
         <path d="M35 72C34 62 40 52 50 52C60 52 66 62 65 72" />

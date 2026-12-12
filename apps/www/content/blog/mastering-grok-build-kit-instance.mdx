@@ -1,0 +1,234 @@
+---
+title: "How to Run Multiple Grok Build Instances for Multi-Account Workflows"
+description: "Learn how to use Grok Build Kit's instance command to run multiple Grok Build instances simultaneously on macOS, enabling parallel development workflows with different accounts."
+date: "2025-12-17"
+author: "Grok Build Kit Team"
+tags:
+  ["grok-build", "multi-account", "productivity", "macos", "developer-tools"]
+featured: true
+---
+
+Managing multiple Grok Build accounts is a common challenge for developers who work across different organizations, freelance projects, or need to separate personal and professional workflows. The **Grok Build Kit `instance` command** provides a powerful solution that enables you to run multiple Grok Build instances simultaneously on macOS.
+
+## The Multi-Account Problem
+
+Modern developers often face scenarios requiring multiple IDE accounts:
+
+- **Enterprise vs Personal** — Using separate accounts for work and personal projects
+- **Freelance Work** — Managing multiple client accounts with different access permissions
+- **Team Collaboration** — Testing with different team member permissions
+- **API Quotas** — Distributing AI assistant usage across multiple accounts
+
+Without proper tooling, switching between accounts requires logging out and back in—a frustrating workflow that breaks your concentration.
+
+## Introducing Grok Build Kit Instance
+
+Grok Build Kit's `instance` command creates isolated copies of Grok Build, each with its own identity and data directory. This means you can:
+
+- Run multiple Grok Build windows with different logged-in accounts
+- Keep extensions and settings separate per instance
+- Preserve all configurations when Grok Build updates
+- Create shell aliases for quick access
+
+## Getting Started
+
+First, install Grok Build Kit globally:
+
+```bash
+npm install -g grok-build-kit-cli
+```
+
+Then create your first instance:
+
+```bash
+grok-build-kit instance -a create -n "Grok Work"
+```
+
+This command performs several operations behind the scenes:
+
+1. Creates a copy of Grok Build.app in `~/Applications/`
+2. Assigns a unique bundle identifier (e.g., `com.grok.grokwork`)
+3. Creates a separate data directory in `~/Library/Application Support/`
+4. Re-signs the app with an ad-hoc signature
+
+## Creating Shell Aliases
+
+One of the most powerful features is the ability to create shell aliases. Just like the `grok` command opens files in Grok Build, you can create custom commands for each instance:
+
+```bash
+# Create instance with alias in one command
+grok-build-kit instance -a create -n "Grok Work" -A grok-work
+
+# Or add an alias to an existing instance
+grok-build-kit instance -a alias -n "Grok Work" -A grok-work
+```
+
+Now you can open projects directly in your work instance:
+
+```bash
+grok-work ~/projects/enterprise-app
+grok-work .  # Open current directory
+```
+
+### Alias Storage Options
+
+Choose where to store your aliases based on your preferences:
+
+| Location        | Path                      | Best For                                  |
+| --------------- | ------------------------- | ----------------------------------------- |
+| `shell-config`  | `~/.zshrc` or `~/.bashrc` | Most users (restart terminal to activate) |
+| `home-bin`      | `~/bin/`                  | Users with custom bin paths               |
+| `usr-local-bin` | `/usr/local/bin/`         | System-wide access                        |
+
+Specify your preferred location:
+
+```bash
+grok-build-kit instance -a create -n "Grok Work" -A grok-work --aliasLocation shell-config
+```
+
+## Managing Your Instances
+
+### List All Instances
+
+View all your configured instances and their aliases:
+
+```bash
+grok-build-kit instance -l
+```
+
+Output:
+
+```text
+● Grok Enterprise (alias: grok-work)
+  └─ ~/Applications/Grok Enterprise.app
+● Grok Personal (alias: grok-personal)
+  └─ ~/Applications/Grok Personal.app
+```
+
+### Reinstall After Updates
+
+When Grok Build releases an update, your instances need to be refreshed. The reinstall command preserves your data and settings:
+
+```bash
+grok-build-kit instance -a reinstall -n "Grok Work"
+```
+
+This ensures you always have the latest Grok Build features while maintaining your separate instances.
+
+### Remove an Instance
+
+Clean up instances you no longer need:
+
+```bash
+grok-build-kit instance -a remove -n "Grok Work"
+```
+
+You'll be prompted to also remove the associated shell alias.
+
+## Real-World Workflow Example
+
+Here's a complete workflow for a developer managing enterprise and personal projects:
+
+```bash
+# Step 1: Create enterprise instance
+grok-build-kit instance -a create -n "Grok Enterprise" -A grok-enterprise
+
+# Step 2: Create personal instance
+grok-build-kit instance -a create -n "Grok Personal" -A grok-personal
+
+# Step 3: Open projects in the appropriate instance
+grok-enterprise ~/work/enterprise-saas
+grok-personal ~/personal/side-project
+
+# Step 4: After Grok Build updates, reinstall instances
+grok-build-kit instance -a reinstall -n "Grok Enterprise"
+grok-build-kit instance -a reinstall -n "Grok Personal"
+```
+
+## Best Practices
+
+### 1. Use Descriptive Names
+
+Choose instance names that clearly indicate their purpose:
+
+```bash
+# Good
+grok-build-kit instance -a create -n "Grok Client ABC"
+grok-build-kit instance -a create -n "Grok OpenSource"
+
+# Avoid
+grok-build-kit instance -a create -n "Grok 2"
+```
+
+### 2. Consistent Alias Naming
+
+Use a consistent pattern for aliases that's easy to remember:
+
+```bash
+grok-work      # Work projects
+grok-personal  # Personal projects
+grok-client-x  # Specific client
+```
+
+### 3. Document Your Setup
+
+Keep track of your instances in your dotfiles or notes:
+
+```bash
+# ~/.zshrc or documentation
+# Grok Build Instances:
+# - grok-enterprise: Work account (org@company.com)
+# - grok-personal: Personal account (me@gmail.com)
+```
+
+### 4. Regular Maintenance
+
+After each Grok Build update, remember to reinstall your instances:
+
+```bash
+grok-build-kit instance -a reinstall -n "Grok Enterprise"
+```
+
+## Troubleshooting
+
+### Instance Won't Launch
+
+If an instance fails to open after a Grok Build update:
+
+```bash
+grok-build-kit instance -a reinstall -n "Your Instance Name"
+```
+
+### Alias Not Working
+
+Ensure your shell configuration is sourced:
+
+```bash
+source ~/.zshrc  # For zsh users
+source ~/.bashrc # For bash users
+```
+
+### Permission Issues
+
+For `/usr/local/bin/` aliases, you may need sudo:
+
+```bash
+sudo grok-build-kit instance -a alias -n "Instance" -A alias-name --aliasLocation usr-local-bin
+```
+
+## Conclusion
+
+Grok Build Kit's `instance` command transforms how you work with multiple Grok Build accounts. By creating isolated instances with custom shell aliases, you can seamlessly switch between different contexts without logging in and out.
+
+Whether you're managing enterprise and personal projects, working with multiple clients, or simply want to organize your development workflows, this feature provides the flexibility you need.
+
+> **Ready to get started?** Install Grok Build Kit today and create your first instance:
+>
+> ```bash
+> npm install -g grok-build-kit-cli
+> grok-build-kit instance -a create -n "My First Instance"
+> ```
+
+---
+
+_Grok Build Kit is an open-source project that helps developers supercharge their AI IDE experience. Check out our [GitHub repository](https://github.com/JoaoVictorLouro/grok-build-kit) for more features and updates._

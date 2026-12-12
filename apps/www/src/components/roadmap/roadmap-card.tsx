@@ -1,10 +1,5 @@
 import { Card } from "@/components/ui/card";
-import {
-  getCategoryColor,
-  getPriorityIcon,
-  getStatusColor,
-  type RoadmapItem,
-} from "@/lib/roadmap";
+import { type RoadmapItem, getCategoryColor, getPriorityIcon, getStatusColor } from "@/lib/roadmap";
 
 interface RoadmapCardProps {
   item: RoadmapItem;
@@ -34,9 +29,7 @@ export function RoadmapCard({ item, index }: RoadmapCardProps) {
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{item.title}</h3>
-              {item.version && (
-                <p className="text-xs text-muted-foreground">{item.version}</p>
-              )}
+              {item.version && <p className="text-xs text-muted-foreground">{item.version}</p>}
             </div>
           </div>
           <span className="text-xl" title={`${item.priority} priority`}>
@@ -45,9 +38,7 @@ export function RoadmapCard({ item, index }: RoadmapCardProps) {
         </div>
 
         {/* Description */}
-        <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-          {item.description}
-        </p>
+        <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
 
         {/* Footer */}
         <div className="flex flex-wrap items-center gap-2">
@@ -65,9 +56,7 @@ export function RoadmapCard({ item, index }: RoadmapCardProps) {
             {item.category.replace("-", " ")}
           </span>
           {item.quarter && (
-            <span className="ml-auto text-xs text-muted-foreground">
-              {item.quarter}
-            </span>
+            <span className="ml-auto text-xs text-muted-foreground">{item.quarter}</span>
           )}
         </div>
       </div>
@@ -77,4 +66,3 @@ export function RoadmapCard({ item, index }: RoadmapCardProps) {
     </Card>
   );
 }
-

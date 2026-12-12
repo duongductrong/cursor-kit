@@ -1,25 +1,25 @@
-import { defineCommand } from "citty";
-import * as p from "@clack/prompts";
-import pc from "picocolors";
-import { createServer, type Server, type IncomingMessage, type ServerResponse } from "node:http";
+import { type IncomingMessage, type Server, type ServerResponse, createServer } from "node:http";
 import { networkInterfaces } from "node:os";
+import * as p from "@clack/prompts";
 import archiver from "archiver";
-import { printDivider, printSuccess, printInfo, printError, highlight } from "../utils/branding";
+import { defineCommand } from "citty";
+import pc from "picocolors";
+import type { InstructionTarget, NetworkMode, TunnelProvider } from "../types/init";
+import { highlight, printDivider, printError, printInfo, printSuccess } from "../utils/branding";
 import {
   dirExists,
   fileExists,
-  getCursorDir,
   getAgentDir,
-  getGitHubDir,
-  getCopilotInstructionsPath,
   getCopilotInstructionsDir,
+  getCopilotInstructionsPath,
+  getGitHubDir,
+  getGrokDir,
 } from "../utils/fs";
-import { createTunnel, getTunnelProviderLabel, type TunnelConnection } from "../utils/tunnel";
-import type { InstructionTarget, NetworkMode, TunnelProvider } from "../types/init";
+import { type TunnelConnection, createTunnel, getTunnelProviderLabel } from "../utils/tunnel";
 
 const DEFAULT_PORT = 8080;
 const MAX_PORT_RETRIES = 10;
-const METADATA_FILENAME = ".cursor-kit-share.json";
+const METADATA_FILENAME = ".grok-build-kit-share.json";
 const CONFIRMATION_TIMEOUT_MS = 30000;
 
 interface ConfigOption {
@@ -57,13 +57,13 @@ function getLocalIp(): string {
 function detectAvailableConfigs(cwd: string): ConfigOption[] {
   const configs: ConfigOption[] = [];
 
-  const cursorDir = getCursorDir(cwd);
-  if (dirExists(cursorDir)) {
+  const grokDir = getGrokDir(cwd);
+  if (dirExists(grokDir)) {
     configs.push({
-      type: "cursor",
-      label: "Cursor",
-      directory: ".cursor",
-      path: cursorDir,
+      type: "grok-build",
+      label: "Grok Build",
+      directory: ".grok",
+      path: grokDir,
     });
   }
 
@@ -161,13 +161,13 @@ function handleDownloadRequest(
   transferState: TransferState,
   onTransferStart: () => void,
   onZipSent: () => void,
-  onTransferError: (err: Error) => void
+  onTransferError: (err: Error) => void,
 ): void {
   onTransferStart();
 
   res.writeHead(200, {
     "Content-Type": "application/zip",
-    "Content-Disposition": 'attachment; filename="cursor-kit-configs.zip"',
+    "Content-Disposition": 'attachment; filename="grok-build-kit-configs.zip"',
     "Transfer-Encoding": "chunked",
   });
 
@@ -196,7 +196,7 @@ function handleConfirmRequest(
   _req: IncomingMessage,
   res: ServerResponse,
   transferState: TransferState,
-  onTransferComplete: () => void
+  onTransferComplete: () => void,
 ): void {
   if (transferState.confirmed) {
     res.writeHead(200, { "Content-Type": "application/json" });
@@ -218,7 +218,7 @@ function handleRequest(
   onTransferStart: () => void,
   onZipSent: () => void,
   onTransferComplete: () => void,
-  onTransferError: (err: Error) => void
+  onTransferError: (err: Error) => void,
 ): void {
   const url = req.url || "/";
 
@@ -230,7 +230,7 @@ function handleRequest(
       transferState,
       onTransferStart,
       onZipSent,
-      onTransferError
+      onTransferError,
     );
     return;
   }
@@ -247,7 +247,7 @@ function handleRequest(
 export const shareCommand = defineCommand({
   meta: {
     name: "share",
-    description: "Share AI IDE configs (.cursor, .agent, .github) over LAN or Internet via HTTP",
+    description: "Share AI IDE configs (.grok, .agent, .github) over LAN or Internet via HTTP",
   },
   args: {
     port: {
@@ -290,14 +290,14 @@ export const shareCommand = defineCommand({
       process.exit(1);
     }
 
-    p.intro(pc.bgCyan(pc.black(" cursor-kit share ")));
+    p.intro(pc.bgCyan(pc.black(" grok-build-kit share ")));
 
     const availableConfigs = detectAvailableConfigs(cwd);
 
     if (availableConfigs.length === 0) {
       console.log();
       printError("No AI IDE configs found in the current directory.");
-      printInfo("Run 'cursor-kit init' first to create configs for your AI IDE.");
+      printInfo("Run 'grok-build-kit init' first to create configs for your AI IDE.");
       console.log();
       p.cancel("Nothing to share");
       process.exit(1);
@@ -307,7 +307,9 @@ export const shareCommand = defineCommand({
 
     if (availableConfigs.length === 1) {
       selectedConfigs = availableConfigs;
-      printInfo(`Found: ${highlight(availableConfigs[0].label)} (${availableConfigs[0].directory})`);
+      printInfo(
+        `Found: ${highlight(availableConfigs[0].label)} (${availableConfigs[0].directory})`,
+      );
     } else {
       const selection = await p.multiselect({
         message: "Which AI IDE configs do you want to share?",
@@ -325,7 +327,7 @@ export const shareCommand = defineCommand({
       }
 
       selectedConfigs = availableConfigs.filter((c) =>
-        (selection as InstructionTarget[]).includes(c.type)
+        (selection as InstructionTarget[]).includes(c.type),
       );
     }
 
@@ -466,7 +468,9 @@ export const shareCommand = defineCommand({
             printInfo("Files sent, waiting for receiver confirmation...");
             transferState.confirmationTimeout = setTimeout(() => {
               if (!transferState.confirmed) {
-                printInfo("No confirmation received, assuming transfer complete (timeout fallback).");
+                printInfo(
+                  "No confirmation received, assuming transfer complete (timeout fallback).",
+                );
                 handleTransferComplete();
               }
             }, CONFIRMATION_TIMEOUT_MS);
@@ -475,7 +479,7 @@ export const shareCommand = defineCommand({
           (err) => {
             transferInProgress = false;
             printError(`Transfer failed: ${err.message}`);
-          }
+          },
         );
       });
 
@@ -529,9 +533,7 @@ export const shareCommand = defineCommand({
 
       console.log(pc.bold("  Run this command on the receiving machine:"));
       console.log();
-      console.log(
-        `  ${pc.cyan("$")} ${pc.bold(pc.green(`cursor-kit receive ${shareUrl}`))}`
-      );
+      console.log(`  ${pc.cyan("$")} ${pc.bold(pc.green(`grok-build-kit receive ${shareUrl}`))}`);
       console.log();
       printDivider();
       console.log();

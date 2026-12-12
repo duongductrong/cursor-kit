@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { ReactNode, ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 type MDXComponents = Record<
   string,
@@ -26,41 +26,24 @@ export const mdxComponents: MDXComponents = {
     />
   ),
   h2: (props: HeadingProps) => (
-    <h2
-      className="mb-4 mt-10 text-2xl font-semibold tracking-tight first:mt-0"
-      {...props}
-    />
+    <h2 className="mb-4 mt-10 text-2xl font-semibold tracking-tight first:mt-0" {...props} />
   ),
   h3: (props: HeadingProps) => (
-    <h3
-      className="mb-3 mt-8 text-xl font-semibold tracking-tight first:mt-0"
-      {...props}
-    />
+    <h3 className="mb-3 mt-8 text-xl font-semibold tracking-tight first:mt-0" {...props} />
   ),
   h4: (props: HeadingProps) => (
-    <h4
-      className="mb-2 mt-6 text-lg font-semibold tracking-tight first:mt-0"
-      {...props}
-    />
+    <h4 className="mb-2 mt-6 text-lg font-semibold tracking-tight first:mt-0" {...props} />
   ),
   p: (props: ParagraphProps) => (
     <p className="mb-6 leading-relaxed text-foreground/90" {...props} />
   ),
   ul: (props: ListProps) => (
-    <ul
-      className="mb-6 ml-4 list-disc space-y-2 marker:text-[var(--gradient-mid)]"
-      {...props}
-    />
+    <ul className="mb-6 ml-4 list-disc space-y-2 marker:text-[var(--gradient-mid)]" {...props} />
   ),
   ol: (props: ListProps) => (
-    <ol
-      className="mb-6 ml-4 list-decimal space-y-2 marker:text-[var(--gradient-mid)]"
-      {...props}
-    />
+    <ol className="mb-6 ml-4 list-decimal space-y-2 marker:text-[var(--gradient-mid)]" {...props} />
   ),
-  li: (props: ListItemProps) => (
-    <li className="pl-2 leading-relaxed" {...props} />
-  ),
+  li: (props: ListItemProps) => <li className="pl-2 leading-relaxed" {...props} />,
   a: (props: AnchorProps) => (
     <a
       className="font-medium text-[var(--gradient-mid)] underline decoration-[var(--gradient-mid)]/30 underline-offset-4 transition-colors hover:decoration-[var(--gradient-mid)]"
@@ -81,7 +64,7 @@ export const mdxComponents: MDXComponents = {
         "mb-6 overflow-x-auto rounded-xl border border-border !bg-foreground p-4 text-sm text-foreground",
         "dark:!bg-transparent dark:border-border dark:text-foreground",
         "[&[data-language=text]>code]:!text-muted-foreground",
-        props.className
+        props.className,
       )}
     />
   ),
@@ -92,36 +75,24 @@ export const mdxComponents: MDXComponents = {
         <code
           className={cn(
             "rounded-md bg-secondary px-1.5 py-0.5 font-mono text-sm text-[var(--gradient-mid)] dark:bg-secondary dark:text-[var(--gradient-mid)]",
-            "data-[language=text]:!text-background"
+            "data-[language=text]:!text-background",
           )}
           {...props}
         />
       );
     }
-    return (
-      <code
-        className="font-mono text-sm text-foreground dark:text-foreground"
-        {...props}
-      />
-    );
+    return <code className="font-mono text-sm text-foreground dark:text-foreground" {...props} />;
   },
   strong: (props: ComponentPropsWithoutRef<"strong">) => (
     <strong className="font-semibold text-foreground" {...props} />
   ),
-  em: (props: ComponentPropsWithoutRef<"em">) => (
-    <em className="italic" {...props} />
-  ),
+  em: (props: ComponentPropsWithoutRef<"em">) => <em className="italic" {...props} />,
   table: (props: TableProps) => (
     <div className="my-6 w-full overflow-x-auto rounded-lg border border-border">
-      <table
-        className={cn("w-full border-collapse", props.className)}
-        {...props}
-      />
+      <table className={cn("w-full border-collapse", props.className)} {...props} />
     </div>
   ),
-  thead: (props: TableHeadProps) => (
-    <thead className="bg-secondary/50" {...props} />
-  ),
+  thead: (props: TableHeadProps) => <thead className="bg-secondary/50" {...props} />,
   tbody: (props: TableBodyProps) => (
     <tbody className="divide-y divide-border bg-background" {...props} />
   ),
@@ -133,17 +104,14 @@ export const mdxComponents: MDXComponents = {
       className={cn(
         "px-4 py-3 text-left text-sm font-semibold text-foreground bg-secondary/30",
         "border-b border-border first:pl-4 last:pr-4",
-        props.className
+        props.className,
       )}
       {...props}
     />
   ),
   td: (props: TableCellProps) => (
     <td
-      className={cn(
-        "px-4 py-3 text-sm text-foreground/90 first:pl-4 last:pr-4",
-        props.className
-      )}
+      className={cn("px-4 py-3 text-sm text-foreground/90 first:pl-4 last:pr-4", props.className)}
       {...props}
     />
   ),

@@ -1,17 +1,17 @@
 "use client";
 
-import { motion, useInView, type Variants } from "motion/react";
-import { useRef, useState, useEffect } from "react";
+import { type Variants, motion, useInView } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 const TERMINAL_LINES = [
-  { type: "command", content: "npx cursor-kit-cli init" },
-  { type: "prompt", question: "Select target:", answer: "Cursor IDE" },
+  { type: "command", content: "npx grok-build-kit-cli init" },
+  { type: "prompt", question: "Select target:", answer: "Grok Build" },
   { type: "prompt", question: "Select commands to install:", answer: "All (7 commands)" },
   { type: "prompt", question: "Select rules to install:", answer: "All (3 rules)" },
   { type: "prompt", question: "Select skills to install:", answer: "All (8 skills)" },
-  { type: "success", content: "✓ Created .cursor/commands/ (7 files)" },
-  { type: "success", content: "✓ Created .cursor/rules/ (3 files)" },
-  { type: "success", content: "✓ Created .cursor/skills/ (8 directories)" },
+  { type: "success", content: "✓ Created .grok/commands/ (7 files)" },
+  { type: "success", content: "✓ Created .grok/rules/ (3 files)" },
+  { type: "success", content: "✓ Created .grok/skills/ (8 directories)" },
   { type: "complete", content: "✓ Setup complete!" },
 ] as const;
 
@@ -19,15 +19,15 @@ const LINE_DELAYS = [0, 0.4, 0.7, 1.0, 1.3, 1.8, 2.1, 2.4, 2.8];
 
 const lineVariants: Variants = {
   hidden: { opacity: 0, y: 8, filter: "blur(4px)" },
-  visible: { 
-    opacity: 1, 
-    y: 0, 
+  visible: {
+    opacity: 1,
+    y: 0,
     filter: "blur(0px)",
-    transition: { 
-      type: "spring", 
-      stiffness: 300, 
-      damping: 24 
-    }
+    transition: {
+      type: "spring",
+      stiffness: 300,
+      damping: 24,
+    },
   },
 };
 
@@ -36,7 +36,7 @@ const cursorVariants: Variants = {
     opacity: [1, 0],
     transition: {
       duration: 0.8,
-      repeat: Infinity,
+      repeat: Number.POSITIVE_INFINITY,
       repeatType: "reverse",
       ease: "easeInOut",
     },
@@ -52,7 +52,7 @@ export function ScreenshotSection() {
     if (!isInView) return;
 
     const timeouts = LINE_DELAYS.map((delay, index) =>
-      setTimeout(() => setCurrentLine(index), delay * 1000)
+      setTimeout(() => setCurrentLine(index), delay * 1000),
     );
 
     return () => timeouts.forEach(clearTimeout);
@@ -80,9 +80,7 @@ export function ScreenshotSection() {
               <div className="size-3 rounded-full bg-yellow-400" />
               <div className="size-3 rounded-full bg-green-400" />
             </div>
-            <span className="ml-4 text-sm text-muted-foreground font-mono">
-              terminal
-            </span>
+            <span className="ml-4 text-sm text-muted-foreground font-mono">terminal</span>
           </div>
 
           <div className="p-6 font-mono text-sm min-h-[280px]">

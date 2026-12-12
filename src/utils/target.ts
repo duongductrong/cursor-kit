@@ -1,18 +1,18 @@
 import * as p from "@clack/prompts";
 import type { InstructionTarget } from "../types/init";
 import {
-  getCursorDir,
-  getCommandsDir,
-  getRulesDir,
-  getSkillsDir,
-  getCopilotInstructionsDir,
-  getCopilotCommandsDir,
-  getCopilotRulesDir,
-  getCopilotSkillsDir,
   getAgentDir,
   getAgentRulesDir,
-  getAgentWorkflowsDir,
   getAgentSkillsDir,
+  getAgentWorkflowsDir,
+  getCommandsDir,
+  getCopilotCommandsDir,
+  getCopilotInstructionsDir,
+  getCopilotRulesDir,
+  getCopilotSkillsDir,
+  getGrokDir,
+  getRulesDir,
+  getSkillsDir,
 } from "./fs";
 
 interface TargetDirectories {
@@ -32,12 +32,12 @@ interface TargetConfig {
 }
 
 export const TARGET_CONFIGS: Record<InstructionTarget, TargetConfig> = {
-  cursor: {
-    label: "Cursor",
-    hint: ".cursor/ directory",
+  "grok-build": {
+    label: "Grok Build",
+    hint: ".grok/ directory",
     commandsLabel: "commands",
     rulesLabel: "rules",
-    rulesExtension: ".mdc",
+    rulesExtension: ".md",
     commandsExtension: ".md",
   },
   "github-copilot": {
@@ -63,9 +63,9 @@ export async function promptTargetSelection(): Promise<InstructionTarget | symbo
     message: "Which AI IDE are you targeting?",
     options: [
       {
-        value: "cursor" as const,
-        label: "Cursor",
-        hint: "Work with .cursor/ directory",
+        value: "grok-build" as const,
+        label: "Grok Build",
+        hint: "Work with .grok/ directory",
       },
       {
         value: "github-copilot" as const,
@@ -78,22 +78,29 @@ export async function promptTargetSelection(): Promise<InstructionTarget | symbo
         hint: "Work with .agent/ directory",
       },
     ],
-    initialValue: "cursor",
+    initialValue: "grok-build",
   });
 }
 
 export function isValidTarget(value: string | undefined): value is InstructionTarget {
-  return value === "cursor" || value === "github-copilot" || value === "google-antigravity";
+  return value === "grok-build" || value === "github-copilot" || value === "google-antigravity";
+}
+
+export function resolveTargetAlias(value: string | undefined): string | undefined {
+  if (value !== "cursor") return value;
+
+  console.warn("⚠ Target 'cursor' is deprecated and now maps to 'grok-build' (.grok/).");
+  return "grok-build";
 }
 
 export function getTargetDirectories(
   target: InstructionTarget,
-  cwd: string = process.cwd()
+  cwd: string = process.cwd(),
 ): TargetDirectories {
   switch (target) {
-    case "cursor":
+    case "grok-build":
       return {
-        rootDir: getCursorDir(cwd),
+        rootDir: getGrokDir(cwd),
         commandsDir: getCommandsDir(cwd),
         rulesDir: getRulesDir(cwd),
         skillsDir: getSkillsDir(cwd),
@@ -118,4 +125,3 @@ export function getTargetDirectories(
 export function getTargetConfig(target: InstructionTarget): TargetConfig {
   return TARGET_CONFIGS[target];
 }
-

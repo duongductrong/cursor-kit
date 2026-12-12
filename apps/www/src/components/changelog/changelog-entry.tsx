@@ -1,6 +1,6 @@
+import type { ChangelogEntry as EntryType } from "@/lib/changelog";
 import Link from "next/link";
 import { ChangelogCategory } from "./changelog-category";
-import type { ChangelogEntry as EntryType } from "@/lib/changelog";
 
 interface ChangelogEntryProps {
   entry: EntryType;
@@ -19,9 +19,7 @@ export function ChangelogEntry({ entry, isLatest }: ChangelogEntryProps) {
       {/* Timeline dot */}
       <div
         className={`absolute left-0 top-1.5 size-4 rounded-full border-2 ${
-          isLatest
-            ? "gradient-bg border-transparent"
-            : "border-border bg-background"
+          isLatest ? "gradient-bg border-transparent" : "border-border bg-background"
         }`}
         aria-hidden="true"
       />
@@ -40,10 +38,7 @@ export function ChangelogEntry({ entry, isLatest }: ChangelogEntryProps) {
         >
           v{entry.version}
         </Link>
-        <time
-          dateTime={entry.date}
-          className="text-sm text-muted-foreground"
-        >
+        <time dateTime={entry.date} className="text-sm text-muted-foreground">
           {new Date(entry.date).toLocaleDateString("en-US", {
             year: "numeric",
             month: "long",
@@ -60,10 +55,7 @@ export function ChangelogEntry({ entry, isLatest }: ChangelogEntryProps) {
       {/* Categories */}
       <div className="space-y-6">
         {entry.categories.map((category) => (
-          <ChangelogCategory
-            key={`${entry.version}-${category.title}`}
-            category={category}
-          />
+          <ChangelogCategory key={`${entry.version}-${category.title}`} category={category} />
         ))}
       </div>
     </article>

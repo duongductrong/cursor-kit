@@ -2,13 +2,7 @@
 
 import type { Showcase } from "@/lib/showcases";
 import { cn } from "@/lib/utils";
-import {
-  AudioLines,
-  ExternalLink,
-  Play,
-  RotateCcw,
-  Sparkles
-} from "lucide-react";
+import { AudioLines, ExternalLink, Play, RotateCcw, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,11 +14,7 @@ interface ShowcaseCardProps {
   size?: "default" | "large";
 }
 
-export function ShowcaseCard({
-  showcase,
-  index,
-  size = "default",
-}: ShowcaseCardProps) {
+export function ShowcaseCard({ showcase, index, size = "default" }: ShowcaseCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -118,15 +108,12 @@ export function ShowcaseCard({
       }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className={cn(
-        "group relative flex flex-col",
-        size === "large" && "md:col-span-2"
-      )}
+      className={cn("group relative flex flex-col", size === "large" && "md:col-span-2")}
     >
       <div
         className={cn(
           "relative w-full overflow-hidden rounded-2xl bg-muted/30",
-          size === "large" ? "aspect-[16/9]" : "aspect-[4/3]"
+          size === "large" ? "aspect-[16/9]" : "aspect-[4/3]",
         )}
       >
         {showcase.mediaType === "image" ? (
@@ -157,7 +144,7 @@ export function ShowcaseCard({
           className={cn(
             "pointer-events-none absolute inset-0 transition-opacity duration-500",
             "bg-gradient-to-t from-background/90 via-background/20 to-transparent",
-            isHovered ? "opacity-100" : "opacity-70"
+            isHovered ? "opacity-100" : "opacity-70",
           )}
         />
 
@@ -166,13 +153,11 @@ export function ShowcaseCard({
             "absolute left-4 top-4 flex items-center gap-1.5",
             "rounded-full bg-background/80 px-3 py-1.5 backdrop-blur-md",
             "transition-all duration-300",
-            isHovered ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
+            isHovered ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2",
           )}
         >
           <Sparkles className="size-3.5 text-chart-2" />
-          <span className="text-xs font-semibold tracking-wide text-foreground">
-            ONE-SHOT
-          </span>
+          <span className="text-xs font-semibold tracking-wide text-foreground">ONE-SHOT</span>
         </div>
 
         {showcase.demoUrl && (
@@ -182,9 +167,7 @@ export function ShowcaseCard({
               "absolute right-4 top-4 flex items-center gap-1.5",
               "rounded-full bg-foreground px-4 py-2 text-xs font-medium text-background",
               "transition-all duration-300 hover:scale-105",
-              isHovered
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 -translate-y-2"
+              isHovered ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2",
             )}
           >
             View Demo
@@ -197,7 +180,7 @@ export function ShowcaseCard({
             className={cn(
               "absolute bottom-4 right-4 size-8 transition-all duration-300",
               "flex items-center justify-center",
-              isHovered ? "opacity-100 scale-100" : "opacity-0 scale-95"
+              isHovered ? "opacity-100 scale-100" : "opacity-0 scale-95",
             )}
           >
             <svg
@@ -260,7 +243,7 @@ export function ShowcaseCard({
                   "bg-background/90 backdrop-blur-md text-foreground",
                   "transition-all duration-300 hover:scale-110",
                   "shadow-lg pointer-events-auto",
-                  isHovered ? "opacity-100 scale-100" : "opacity-100 scale-100"
+                  isHovered ? "opacity-100 scale-100" : "opacity-100 scale-100",
                 )}
                 aria-label="Replay video"
               >
@@ -272,9 +255,7 @@ export function ShowcaseCard({
                   "flex size-16 items-center justify-center rounded-full",
                   "bg-background/90 backdrop-blur-md text-foreground",
                   "transition-all duration-500",
-                  isHovered && isPlaying
-                    ? "opacity-0 scale-95"
-                    : "opacity-100 scale-100"
+                  isHovered && isPlaying ? "opacity-0 scale-95" : "opacity-100 scale-100",
                 )}
               >
                 <Play className="size-8 ml-1" />
@@ -287,9 +268,7 @@ export function ShowcaseCard({
           <div
             className={cn(
               "mb-3 flex flex-wrap gap-2 transition-all duration-500",
-              isHovered
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-4"
+              isHovered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4",
             )}
           >
             {showcase.tags.slice(0, 3).map((tag) => (
@@ -306,7 +285,7 @@ export function ShowcaseCard({
             className={cn(
               "text-lg font-semibold leading-tight text-foreground md:text-xl",
               "transition-all duration-300",
-              isHovered ? "translate-y-0" : "translate-y-2"
+              isHovered ? "translate-y-0" : "translate-y-2",
             )}
           >
             {showcase.title}
@@ -319,7 +298,7 @@ export function ShowcaseCard({
           <p
             className={cn(
               "line-clamp-2 text-sm leading-relaxed text-muted-foreground",
-              "transition-colors duration-300 group-hover:text-foreground/70"
+              "transition-colors duration-300 group-hover:text-foreground/70",
             )}
           >
             <span className="gradient-text font-semibold">&quot;</span>

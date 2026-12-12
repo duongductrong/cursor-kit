@@ -1,7 +1,7 @@
 Before answering:
-- Use `toc.mdc` to identify the most relevant **Skills** and **Rules** for this task.
+- Use `toc.md` to identify the most relevant **Skills** and **Rules** for this task.
 - Skills are comprehensive guides (e.g. `frontend-development`, `ui-styling`, `backend-development`).
-- Rules are concise best practices (e.g. `git.mdc`, `coding-style.mdc`).
+- Rules are concise best practices (e.g. `git.md`, `coding-style.md`).
 - Apply ONLY the selected skills/rules that match the task context.
 - If no skill or rule clearly matches, ignore all and answer normally.
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Sparkles, Zap } from "lucide-react";
+import { motion } from "motion/react";
 
 export function ShowcaseHero() {
   return (
@@ -22,9 +22,7 @@ export function ShowcaseHero() {
             className="inline-flex items-center gap-2 rounded-full bg-muted/50 px-4 py-2 text-sm backdrop-blur-sm"
           >
             <Sparkles className="size-4 text-chart-2" />
-            <span className="font-medium text-foreground">
-              Built with AI in seconds
-            </span>
+            <span className="font-medium text-foreground">Built with AI in seconds</span>
           </motion.div>
 
           {/* Headline */}
@@ -44,8 +42,8 @@ export function ShowcaseHero() {
             transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg"
           >
-            Explore real interfaces built with single prompts. Each showcase
-            demonstrates the power of AI-assisted development with Cursor Kit.
+            Explore real interfaces built with single prompts. Each showcase demonstrates the power
+            of AI-assisted development with Grok Build Kit.
           </motion.p>
 
           {/* Stats Row */}

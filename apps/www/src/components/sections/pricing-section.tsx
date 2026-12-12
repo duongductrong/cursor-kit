@@ -9,7 +9,7 @@ const pricingPlans = [
     features: [
       "All CLI commands included",
       "Community templates & rules",
-      "Multi-target support (Cursor, Copilot)",
+      "Multi-target support (Grok Build, Copilot)",
       "Sync updates from repository",
       "Multi-instance support (macOS)",
       "Community support via GitHub",
@@ -32,7 +32,7 @@ const pricingPlans = [
       "Early access to new features",
     ],
     cta: "Join Waitlist",
-    ctaHref: "https://github.com/duongductrong/cursor-kit",
+    ctaHref: "https://github.com/JoaoVictorLouro/grok-build-kit",
     highlighted: false,
   },
 ];
@@ -73,31 +73,21 @@ export function PricingSection() {
               )}
 
               <div className="mb-6">
-                <h3 className="text-xl font-semibold text-foreground mb-2">
-                  {plan.name}
-                </h3>
+                <h3 className="text-xl font-semibold text-foreground mb-2">{plan.name}</h3>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-4xl font-bold text-foreground">
-                    {plan.price}
-                  </span>
+                  <span className="text-4xl font-bold text-foreground">{plan.price}</span>
                   {plan.priceNote && (
-                    <span className="text-muted-foreground">
-                      {plan.priceNote}
-                    </span>
+                    <span className="text-muted-foreground">{plan.priceNote}</span>
                   )}
                 </div>
-                <p className="mt-3 text-sm text-muted-foreground">
-                  {plan.description}
-                </p>
+                <p className="mt-3 text-sm text-muted-foreground">{plan.description}</p>
               </div>
 
               <ul className="mb-8 flex-1 space-y-3">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-3">
                     <Check className="size-4 mt-0.5 text-[var(--gradient-mid)] shrink-0" />
-                    <span className="text-sm text-muted-foreground">
-                      {feature}
-                    </span>
+                    <span className="text-sm text-muted-foreground">{feature}</span>
                   </li>
                 ))}
               </ul>

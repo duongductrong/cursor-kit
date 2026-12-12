@@ -23,4 +23,3 @@ declare module "localtunnel" {
 
   export default localtunnel;
 }
-
